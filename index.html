@@ -380,7 +380,7 @@ function defSubjects(){return [
     {id:'t31',name:'单词听写 10 个',points:5,minutes:10,star:1},
     {id:'t32',name:'朗读背诵课文',points:5,minutes:10,star:2},
     {id:'t33',name:'新概念英语',points:20,minutes:25,star:3},
-    {id:'t34',name:'课外题目',points:10,minutes:15,star:2}]},
+    {id:'t34',name:'回家作业',points:10,minutes:15,star:2}]},
   {id:'s4',name:'科学',tag:'科',color:'purple',tasks:[
     {id:'t41',name:'完成学校作业',points:10,minutes:15,star:2},
     {id:'t42',name:'背诵知识点',points:5,minutes:10,star:1},
@@ -564,6 +564,11 @@ function load(){
       d.huntPity=d.huntPity||{};d.huntOwned=d.huntOwned||{};d.huntDrawLog=d.huntDrawLog||[];
       // 待确认机制：老存档的每天记录补 pending 字段，历史已完成的一律视为已确认，进度不丢
       Object.keys(d.log).forEach(function(k){if(d.log[k]&&!d.log[k].pending)d.log[k].pending=[];});
+      // 英语组「课外题目」改名为「回家作业」（只改英语 s3 下恰好叫课外题目的那条，不碰数学/科学、不覆盖自定义名）
+      (d.subjects||[]).forEach(function(s){
+        if(s.id!=='s3')return;
+        (s.tasks||[]).forEach(function(t){if(t.id==='t34'&&t.name==='课外题目')t.name='回家作业';});
+      });
       return d;}}
   }catch(e){}
   return {version:5,childName:'小蛋仔',pin:String(1000+Math.floor(Math.random()*9000)),dailyGoal:160,subjects:defSubjects(),shop:defShop(),log:{},bag:[],
