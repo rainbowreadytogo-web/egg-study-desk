@@ -247,6 +247,7 @@ function hurtSurvivor(s,amount,source){
   if(s.hp<=0){
     s.caught=true;caught++;score+=100;
     toast('抓住 '+s.name+'！+100 分');
+    if(caught>=4){endGame(true,'4 个逃生者全部落网');return;}
   }else if(source){toast(source+' 命中 '+s.name);}
   updateHud();
 }
