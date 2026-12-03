@@ -1,0 +1,14 @@
+{
+  "name": "蛋仔学习台 · 闯关成长记",
+  "short_name": "蛋仔学习台",
+  "description": "游戏化学习激励台：任务闯关、蛋币奖励、装扮收集",
+  "start_url": "./index.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F7F4EC",
+  "theme_color": "#F7F4EC",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-180.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
