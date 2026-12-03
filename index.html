@@ -35,7 +35,7 @@ button{cursor:pointer;border:none;background:none}
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 14px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.5px}
 .brand .logo{width:34px;height:34px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center}
-.gear{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--ink2);background:var(--surface);box-shadow:var(--shadow)}
+.gear{width:52px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--green);background:var(--surface);box-shadow:var(--shadow);font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer}
 .gear:active{transform:scale(.94)}
 
 /* Hero */
@@ -280,7 +280,7 @@ button{cursor:pointer;border:none;background:none}
 <div class="app">
   <div class="topbar">
     <div class="brand"><div class="logo" id="brandLogo"></div><span>蛋仔学习台</span></div>
-    <button class="gear" data-act="tab" data-id="parent" aria-label="家长设置" id="gearBtn"></button>
+    <button class="gear" data-act="tab" data-id="parent" aria-label="家长中心" id="gearBtn">家长</button>
   </div>
   <div class="hero" id="hero"></div>
   <main>
@@ -645,7 +645,6 @@ var state={tab:'today',parentUnlocked:false};
 function render(){
   var s=stats();
   document.getElementById('brandLogo').innerHTML=icon('egg',20);
-  document.getElementById('gearBtn').innerHTML=icon('gear',22);
   checkAchv(s);
   renderHero(s);renderToday(s);renderMap(s);renderAchv(s);renderShop(s);renderBag();renderParent();
   ['today','map','achv','shop','bag','parent'].forEach(function(t){document.getElementById('view-'+t).classList.toggle('active',t===state.tab);});
@@ -1127,6 +1126,14 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='pinInput'){var b=document.querySelector('[data-act="unlock"]');if(b)b.click();}});
+/* 家长入口：直接绑定，避免个别浏览器上事件委托失效 */
+(function(){
+  var g=document.getElementById('gearBtn');
+  if(!g)return;
+  function openParent(e){e.preventDefault();e.stopPropagation();state.tab='parent';window.scrollTo({top:0,behavior:'smooth'});render();}
+  g.addEventListener('click',openParent);
+  g.addEventListener('touchend',function(e){openParent(e);},{passive:false});
+})();
 /* 测试钩子（只读状态 + 可控抽卡，供无头验证用，不影响正常使用） */
 window.__study={getDB:function(){return JSON.parse(JSON.stringify(DB));},HUNT_SKINS:HUNT_SKINS,HUNT_PITY:HUNT_PITY,
   HUNT_SUBPOOL:HUNT_SUBPOOL,rollSub:rollSub,grantSub:grantSub,
