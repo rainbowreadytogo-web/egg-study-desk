@@ -122,6 +122,17 @@ button{cursor:pointer;border:none;background:none}
 .btag{display:inline-block;font-size:10px;font-weight:800;color:#8A6B12;background:var(--gold2);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:middle}
 .t-btn{min-width:60px;min-height:44px;padding:0 10px;border-radius:13px;background:var(--gold2);color:#8A6B12;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
 .task.done .t-btn{background:#D6EDE0;color:var(--green);font-size:12px}
+.task.pending{border:1.5px dashed #B98A2F;background:#FFFBF0}
+.task.pending .t-btn{background:var(--gold);color:#fff;font-size:12px}
+.task.pending .mob{background:#F5E6BF;color:#8A6B12}
+.ptip{display:flex;align-items:center;gap:8px;font-size:12px;color:#8A6B12;background:var(--gold2);border:1px solid #F0DCA8;border-radius:12px;padding:10px 12px;margin-bottom:12px;line-height:1.6}
+.pitem{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pitem:last-of-type{border-bottom:none}
+.pitem .pt{flex:1;min-width:0;font-size:13px}
+.pitem .pt b{display:block}
+.pitem .pt span{font-size:11.5px;color:var(--ink2)}
+.pitem .pacts{display:flex;gap:6px;flex:none}
+.pitem .pacts .btn.sm{min-height:44px;padding:0 12px}
 
 /* Map */
 .stage{display:flex;gap:14px;padding:14px;margin-top:10px;align-items:center}
@@ -543,15 +554,18 @@ function load(){
   try{
     var raw=localStorage.getItem(KEY);
     if(raw){var d=JSON.parse(raw);if(d&&d.subjects&&d.shop&&d.log){
+      if(!d.pin)d.pin=String(1000+Math.floor(Math.random()*9000));
       d.shardsSpent=d.shardsSpent||0;d.seenAchv=d.seenAchv||[];
       d.mysteryReward=d.mysteryReward||'神秘惊喜礼物';d.mysteryReal=d.mysteryReal||'一份小惊喜';
       d.coins=d.coins||{wish:0,rainbow:0};d.worn=d.worn||{};d.owned=d.owned||{};
       d.coinSpent=d.coinSpent||0;d.drawLog=d.drawLog||[];
       d.coinBonus=d.coinBonus||0;
       d.huntPity=d.huntPity||{};d.huntOwned=d.huntOwned||{};d.huntDrawLog=d.huntDrawLog||[];
+      // 待确认机制：老存档的每天记录补 pending 字段，历史已完成的一律视为已确认，进度不丢
+      Object.keys(d.log).forEach(function(k){if(d.log[k]&&!d.log[k].pending)d.log[k].pending=[];});
       return d;}}
   }catch(e){}
-  return {version:5,childName:'小蛋仔',pin:'1234',dailyGoal:160,subjects:defSubjects(),shop:defShop(),log:{},bag:[],
+  return {version:5,childName:'小蛋仔',pin:String(1000+Math.floor(Math.random()*9000)),dailyGoal:160,subjects:defSubjects(),shop:defShop(),log:{},bag:[],
     shardsSpent:0,seenAchv:[],mysteryReward:'神秘惊喜礼物',mysteryReal:'一份小惊喜',
     coins:{wish:0,rainbow:0},worn:{},owned:{},coinSpent:0,coinBonus:0,drawLog:[],
     huntPity:{},huntOwned:{},huntDrawLog:[]};
@@ -564,8 +578,9 @@ function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMont
 function dateOffset(n){var d=new Date();d.setDate(d.getDate()+n);return todayStr(d);}
 function day(){
   var k=todayStr(),d=DB.log[k];
-  if(!d)return {ids:[],pts:{},goal:Number(DB.dailyGoal)||160,bountyId:bountyFor(k)};
+  if(!d)return {ids:[],pts:{},goal:Number(DB.dailyGoal)||160,bountyId:bountyFor(k),pending:[]};
   if(!d.bountyId)d.bountyId=bountyFor(k);
+  if(!d.pending)d.pending=[];
   return d;
 }
 function sumPts(o){var n=0;for(var k in o){if(o.hasOwnProperty(k))n+=Number(o[k])||0;}return n;}
@@ -693,6 +708,7 @@ function renderToday(s){
       '<div class="tierbar"><i style="width:'+pct+'%"></i></div></div>';
   }
   h+='</div>';
+  h+='<div class="ptip">'+icon('lock',15)+' <span>完成任务先进入「待妈妈确认」，蛋币不会马上到账。妈妈在<b>家长中心</b>确认后才真正加分——随手乱点是不算数的哦。</span></div>';
   h+='<div class="rule">'+icon('flame',13)+' 每完成 3 / 6 / 9 / 12 / 15 / 18 关，额外领 <b>+5 / +8 / +12 / +16 / +20 / +25</b> 蛋币；<b>金色边框</b>的任务是今日悬赏，完成再得一份同样蛋币，还掉 1 枚星光碎片。</div>';
   DB.subjects.forEach(function(sub){
     var done=0,gp=0;sub.tasks.forEach(function(t){if(d.ids.indexOf(t.id)>=0){done++;gp+=Number(t.points)||0;}});
@@ -701,11 +717,12 @@ function renderToday(s){
       '<span class="gn">'+esc(sub.name)+'</span><span class="gp">'+done+' / '+sub.tasks.length+' 关 · +'+gp+' 蛋币</span></div><div class="tasks">';
     sub.tasks.forEach(function(t){
       var isDone=d.ids.indexOf(t.id)>=0,isBounty=d.bountyId===t.id;
+      var isPend=!isDone&&d.pending.some(function(p){return p.id===t.id;});
       var meta=(isBounty?'<span class="btag">今日悬赏 ×2</span>':'')+starStr(t.star||1)+'约 '+(t.minutes||10)+' 分钟 · +'+t.points+' 蛋币';
-      h+='<button class="task '+(isDone?'done':'')+' '+(isBounty?'bounty':'')+'" data-act="toggle" data-id="'+esc(t.id)+'">'+
-        '<span class="mob">'+(isDone?icon('check',24):monster(cc.c,36))+'</span>'+
+      h+='<button class="task '+(isDone?'done':'')+' '+(isPend?'pending':'')+' '+(isBounty?'bounty':'')+'" data-act="toggle" data-id="'+esc(t.id)+'">'+
+        '<span class="mob">'+(isDone?icon('check',24):isPend?icon('clock',24):monster(cc.c,36))+'</span>'+
         '<span class="t-main"><span class="t-name">'+esc(t.name)+'</span><span class="t-meta">'+meta+'</span></span>'+
-        '<span class="t-btn">'+(isDone?'已击败':'+'+t.points)+'</span></button>';
+        '<span class="t-btn">'+(isDone?'已击败':isPend?'待确认':'+'+t.points)+'</span></button>';
     });
     h+='</div></div>';
   });
@@ -840,6 +857,26 @@ function renderParent(){
   }
   var req=DB.bag.filter(function(b){return b.status==='requested';});
   var h='<div class="sec-title"><h2>家长中心</h2><span>改完记得点对应模块的保存</span></div>';
+  var d0=day(),pend=d0.pending||[],tm0=taskMap();
+  h+='<div class="card pblock" style="border:1.5px solid #E8C65A"><h3>今日待确认'+(pend.length?' · '+pend.length+' 项':'')+'</h3>'+
+    '<p class="hint">孩子完成任务后先到这里。确认后才真正加蛋币、解锁关卡；随手乱点的一律驳回即可。点错确认可点「撤销」。</p>';
+  if(!pend.length)h+='<div style="font-size:13px;color:var(--ink2)">今天还没有待确认的任务</div>';
+  else pend.forEach(function(p){
+    var tk=tm0[p.id],nm=tk?tk.name:p.id;
+    var tmS=new Date(p.at||Date.now());
+    h+='<div class="pitem"><div class="pt"><b>'+esc(nm)+'</b><span>'+String(tmS.getHours()).padStart(2,'0')+':'+String(tmS.getMinutes()).padStart(2,'0')+' 提交 · +'+p.points+' 蛋币</span></div>'+
+      '<div class="pacts"><button class="btn sm gray" data-act="reject" data-id="'+esc(p.id)+'">驳回</button>'+
+      '<button class="btn sm" data-act="approve" data-id="'+esc(p.id)+'">确认</button></div></div>';
+  });
+  var okList=(d0.ids||[]).slice().reverse().slice(0,6);
+  if(okList.length){
+    h+='<div style="font-size:12px;font-weight:800;margin:14px 0 2px;color:var(--ink2)">今天已确认（可撤销）</div>';
+    okList.forEach(function(id){
+      var tk=tm0[id];h+='<div class="pitem"><div class="pt"><span style="font-size:12.5px;color:var(--ink)">'+esc(tk?tk.name:id)+'</span></div>'+
+        '<button class="btn sm ghost" data-act="undoApprove" data-id="'+esc(id)+'">撤销</button></div>';
+    });
+  }
+  h+='</div>';
   h+='<div class="card pblock"><h3>待兑现清单</h3><p class="hint">孩子申请后会出现在这里，实物给到后点「已兑现」核销。</p>';
   if(!req.length)h+='<div style="font-size:13px;color:var(--ink2)">暂无待兑现申请</div>';
   else req.forEach(function(b){h+='<div class="reqitem"><div class="rt"><b>'+esc(b.name)+'</b><span>'+esc(b.real||'对应实物')+' · '+esc(b.requestDate||b.date)+' 申请</span></div><button class="btn sm wine" data-act="fulfill" data-id="'+esc(b.uid)+'">已兑现</button></div>';});
@@ -859,7 +896,8 @@ function renderParent(){
   h+='<div class="card pblock"><h3>基本设置</h3>'+
     '<label>孩子昵称</label><input type="text" id="setName" value="'+esc(DB.childName)+'">'+
     '<label>每日达标蛋币（达到才算连续达标；三段 Boss 门槛自动设为 50% / 100% / 160%）</label><input type="number" id="setGoal" min="50" value="'+DB.dailyGoal+'">'+
-    '<label>家长口令（4–8 位数字）</label><input type="text" id="setPin" inputmode="numeric" value="'+esc(DB.pin)+'">'+
+    '<label>家长口令（4–8 位数字，留空表示不修改）</label><input type="password" id="setPin" inputmode="numeric" placeholder="不想改就留空" value="">'+
+    '<p class="hint" style="margin-top:8px;color:var(--wine)">口令不会显示在页面上。忘记口令可用「导出备份」查看存档里的 pin 字段。</p>'+
     '<div class="row"><button class="btn" data-act="saveSettings">保存设置</button></div></div>';
 
   h+='<div class="card pblock"><h3>星光碎片礼物</h3><p class="hint">孩子攒满 5 枚碎片可兑换一次。名称写给孩子看，对应实物写给你自己看。</p>'+
@@ -894,20 +932,47 @@ var toastTimer;
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2400);}
 function toggle(id){
   var k=todayStr(),d=DB.log[k];
-  if(!d){d={ids:[],pts:{},goal:Number(DB.dailyGoal)||160,bountyId:bountyFor(k)};DB.log[k]=d;}
+  if(!d){d={ids:[],pts:{},goal:Number(DB.dailyGoal)||160,bountyId:bountyFor(k),pending:[]};DB.log[k]=d;}
   if(!d.bountyId)d.bountyId=bountyFor(k);
+  if(!d.pending)d.pending=[];
   var tm=taskMap(),t=tm[id];
   if(!t){toast('这个任务已经不在清单里了');return;}
-  var before=dayCalc(d),i=d.ids.indexOf(id);
-  if(i>=0){d.ids.splice(i,1);delete d.pts[id];}
-  else{d.ids.push(id);d.pts[id]=Number(t.points)||0;}
-  var after=dayCalc(d);
+  if(d.ids.indexOf(id)>=0){toast('这一关已经确认过了，要改找妈妈');return;}
+  var pi=-1;d.pending.forEach(function(p,i){if(p.id===id)pi=i;});
+  if(pi>=0){d.pending.splice(pi,1);save();render();toast('已撤回，等你想好了再提交');return;}
+  d.pending.push({id:id,points:Number(t.points)||0,at:Date.now()});
+  save();render();
+  toast('已提交，等妈妈在家长中心确认后加分');
+}
+function approve(id){
+  var k=todayStr(),d=DB.log[k];
+  if(!d||!d.pending){toast('没有待确认的任务');return;}
+  var p=null,pi=-1;d.pending.forEach(function(x,i){if(x.id===id){p=x;pi=i;}});
+  if(!p){toast('这项已经处理过了');return;}
+  var before=dayCalc(d);
+  d.pending.splice(pi,1);
+  d.ids.push(id);d.pts[id]=Number(p.points)||0;d.okAt=d.okAt||{};d.okAt[id]=Date.now();
+  var t=taskMap()[id],after=dayCalc(d);
   save();render();
   if(after.tier>before.tier)toast('击败'+['','拖拉小怪','拖延怪','懒虫大王'][after.tier]+'！额外 +'+BOSS_REWARDS[after.tier]+' 蛋币');
-  else if(i>=0)toast('已取消这一关');
-  else if(d.bountyId===id)toast('悬赏完成！双倍蛋币 + 星光碎片 +1');
-  else{var gm=null;MILESTONES.forEach(function(m){if(m[0]===d.ids.length)gm=m;});toast(gm?'连击奖励 +'+gm[1]+' 蛋币':'闯关成功，+'+t.points+' 蛋币');}
+  else if(d.bountyId===id)toast('悬赏确认！双倍蛋币 + 星光碎片 +1');
+  else{var gm=null;MILESTONES.forEach(function(m){if(m[0]===d.ids.length)gm=m;});toast(gm?'连击奖励 +'+gm[1]+' 蛋币':(t?'确认「'+t.name+'」，+'+p.points+' 蛋币':'已确认'));}
   var n=document.getElementById('ptsNum');if(n){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');}
+}
+function reject(id){
+  var k=todayStr(),d=DB.log[k];
+  if(!d||!d.pending){toast('没有待确认的任务');return;}
+  var pi=-1;d.pending.forEach(function(p,i){if(p.id===id)pi=i;});
+  if(pi<0){toast('这项已经处理过了');return;}
+  d.pending.splice(pi,1);save();render();toast('已驳回，这项不加蛋币');
+}
+function undoApprove(id){
+  var k=todayStr(),d=DB.log[k];
+  if(!d){return;}
+  var i=d.ids.indexOf(id);
+  if(i<0){toast('这项还没确认');return;}
+  d.ids.splice(i,1);delete d.pts[id];if(d.okAt)delete d.okAt[id];
+  save();render();toast('已撤销确认，蛋币相应扣回');
 }
 function buy(id){
   var g=null;DB.shop.forEach(function(x){if(x.id===id)g=x;});
@@ -1025,6 +1090,9 @@ document.addEventListener('click',function(e){
   switch(act){
     case 'tab': state.tab=id;window.scrollTo({top:0,behavior:'smooth'});render();break;
     case 'toggle': toggle(id);break;
+    case 'approve': approve(id);break;
+    case 'reject': reject(id);break;
+    case 'undoApprove': undoApprove(id);break;
     case 'buy': buy(id);break;
     case 'convert': convert(id);break;
     case 'draw': draw();break;
@@ -1065,6 +1133,7 @@ window.__study={getDB:function(){return JSON.parse(JSON.stringify(DB));},HUNT_SK
   drawHunt:drawHunt,wear:wear,setWish:function(n){DB.coins.wish=n;save();render();},setPity:function(id,n){DB.huntPity[id]=n;save();render();},
   setCoinBonus:function(n){DB.coinBonus=n;save();render();},
   resetHunt:function(){DB.huntPity={};DB.huntOwned={};DB.huntDrawLog=[];DB.coins.wish=0;DB.coinBonus=0;DB.bag=DB.bag.filter(function(b){return b.kind!=='huntSkin';});save();render();},
+  toggle:toggle,approve:approve,reject:reject,undoApprove:undoApprove,dayCalc:dayCalc,
   stats:stats};
 render();
 </script>
