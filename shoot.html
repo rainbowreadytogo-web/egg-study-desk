@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="知识射击场">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>知识射击场 · 五年级上册</title>
+<style>
+:root{--green:#1F4D3D;--green2:#E8F1EC;--gold:#C9A227;--gold2:#F7EFD6;--wine:#8C2F39;--ink:#213A32;--ink2:#63756D;--ink3:#93A09A;--line:#E8E3D6;--bg:#F7F4EC;--surface:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:26px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;gap:10px}
+.topbar .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px}
+.topbar .logo{width:34px;height:34px;border-radius:12px;background:var(--green);color:#F5D06F;display:grid;place-items:center}
+.topbar .back{font-size:12px;color:var(--green);font-weight:800;text-decoration:none;padding:8px 10px;border-radius:10px;background:var(--green2);cursor:pointer}
+.hero{background:linear-gradient(135deg,#20324A,#315B7A);color:#fff;border-radius:20px;padding:18px 20px;margin:4px 14px 16px;box-shadow:0 6px 18px rgba(32,50,74,.18)}
+.hero .date{font-size:11.5px;opacity:.82}
+.hero h1{font-size:20px;margin:6px 0 4px;font-weight:900}
+.hero p{font-size:12px;opacity:.92;margin:0;line-height:1.6}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 16px 10px}
+.sec-title h2{font-size:15px;margin:0;font-weight:900}
+.sec-title span{font-size:11px;color:var(--ink3)}
+.card{background:var(--surface);border-radius:16px;padding:15px;margin:0 14px 12px;box-shadow:0 2px 10px rgba(35,58,50,.05)}
+.hint{font-size:11.5px;color:var(--ink2);line-height:1.7;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:14px;border:none;background:var(--green);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn.big{width:calc(100% - 28px);margin:2px 14px 12px;min-height:54px;font-size:16px;box-shadow:0 5px 0 #17382C}
+.btn.gold{background:linear-gradient(180deg,#E0BC4B,#C9A227);color:#3A2E08;box-shadow:0 5px 0 #A5841C}
+.btn.ghost{background:var(--green2);color:var(--green);box-shadow:none}
+.statline{display:flex;gap:10px;margin:0 14px 12px}
+.statline .st{flex:1;background:var(--surface);border-radius:14px;padding:12px;text-align:center;box-shadow:0 2px 10px rgba(35,58,50,.05)}
+.statline .st b{display:block;font-size:20px;color:var(--green)}
+.statline .st span{font-size:10.5px;color:var(--ink2)}
+/* 选科 */
+.sublist{margin:0 14px 12px;display:flex;flex-direction:column;gap:11px}
+.subrow{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(35,58,50,.05);cursor:pointer;min-height:74px}
+.subrow:active{transform:translateY(1px)}
+.subrow .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}
+.subrow .mid{flex:1;min-width:0}
+.subrow .mid b{font-size:15px;display:block}
+.subrow .mid small{font-size:11px;color:var(--ink2);display:block;margin-top:3px}
+.subrow .go{font-size:12px;color:var(--ink3);font-weight:800;flex:none}
+/* 游戏HUD */
+.game{position:relative}
+.hud{display:flex;align-items:center;gap:8px;margin:0 14px 10px}
+.hud .pill{background:var(--surface);border-radius:12px;padding:8px 12px;box-shadow:0 2px 10px rgba(35,58,50,.05);font-size:12px;font-weight:800;display:flex;align-items:center;gap:5px}
+.hud .pill b{font-size:15px;color:var(--green)}
+.hud .combo{margin-left:auto;background:linear-gradient(100deg,#E0BC4B,#C9A227);color:#3A2E08;border-radius:12px;padding:8px 12px;font-weight:900;font-size:12px;box-shadow:0 2px 10px rgba(201,162,39,.25)}
+.hud .combo.hot{animation:hot .4s ease}
+@keyframes hot{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+.qbar{height:8px;border-radius:99px;background:#E9E4D8;overflow:hidden;margin:0 14px 12px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#E0BC4B);border-radius:99px;transition:width .35s}
+.qtext{margin:0 14px 8px;text-align:center;font-size:19px;font-weight:900;line-height:1.5;min-height:52px}
+.qunit{text-align:center;font-size:11px;color:var(--ink3);margin:0 14px 12px}
+/* 靶场 */
+.field{position:relative;height:360px;margin:0 14px 14px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 12%,#EAF3FB 0%,#DCEAF6 45%,#C9DCEC 100%);border:2px solid #BFD6E8}
+.field .sky{position:absolute;inset:0;pointer-events:none}
+.cloud{position:absolute;background:rgba(255,255,255,.55);border-radius:50px;filter:blur(1px)}
+.cloud.c1{width:90px;height:26px;left:10%;top:16%;animation:drift 9s linear infinite}
+.cloud.c2{width:70px;height:22px;right:12%;top:30%;animation:drift 12s linear infinite reverse}
+@keyframes drift{0%{transform:translateX(-10px)}50%{transform:translateX(18px)}100%{transform:translateX(-10px)}}
+.target{position:absolute;width:118px;min-height:118px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:12px 9px;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff 0%,#F7F4EC 70%);border:3px solid #fff;box-shadow:0 6px 14px rgba(32,50,74,.22),inset 0 0 0 4px rgba(255,255,255,.5);transform:translate(-50%,-50%);animation:float var(--dur) ease-in-out infinite;animation-delay:var(--delay);transition:filter .15s}
+.target:active{filter:brightness(.94)}
+.target .lbl{font-size:13px;font-weight:900;line-height:1.35;word-break:break-word;color:var(--ink)}
+.target .ring{position:absolute;inset:-9px;border-radius:50%;border:2px dashed rgba(255,255,255,.8);animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%{transform:translate(-50%,calc(-50% - 7px))}50%{transform:translate(-50%,calc(-50% + 7px))}100%{transform:translate(-50%,calc(-50% - 7px))}}
+.target.shake{animation:shake .35s ease;border-color:#C25B66}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(calc(-50% - 8px),-50%)}40%{transform:translate(calc(-50% + 8px),-50%)}60%{transform:translate(calc(-50% - 6px),-50%)}80%{transform:translate(calc(-50% + 6px),-50%)}}
+.target.shot{animation:pop .32s ease forwards;pointer-events:none}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(.2) rotate(35deg);opacity:0}}
+.target .tag{position:absolute;top:-8px;right:-6px;width:24px;height:24px;border-radius:8px;background:var(--green);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+/* 粒子 & 准星 */
+.particle{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:9}
+.ripple{position:absolute;width:16px;height:16px;border:3px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);animation:rip .4s ease forwards;z-index:8}
+@keyframes rip{to{width:64px;height:64px;opacity:0}}
+.scorefly{position:absolute;font-size:22px;font-weight:900;color:#7A5E10;pointer-events:none;z-index:10;animation:fly 1s ease forwards;text-shadow:0 2px 4px rgba(255,255,255,.9)}
+@keyframes fly{to{transform:translateY(-52px);opacity:0}}
+.hitnote{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:24px;font-weight:900;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none;z-index:11;animation:hnote 1s ease forwards}
+@keyframes hnote{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+/* 讲解弹层 */
+.teach{position:absolute;left:14px;right:14px;bottom:10px;background:rgba(255,255,255,.97);border-radius:16px;padding:13px 14px;box-shadow:0 6px 20px rgba(32,50,74,.22);z-index:12;animation:slideup .3s ease}
+@keyframes slideup{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.teach .ok{color:#22563B;font-weight:900;font-size:13px;margin-bottom:5px}
+.teach .bad{color:var(--wine);font-weight:900;font-size:13px;margin-bottom:5px}
+.teach .f{font-size:16px;font-weight:900;margin-bottom:3px}
+.teach .b{font-size:12px;line-height:1.6;color:var(--ink2)}
+/* 结算 */
+.result{text-align:center;padding:26px 20px 8px}
+.result .big{font-size:38px;font-weight:900;color:var(--green)}
+.result .sub{font-size:13px;color:var(--ink2);margin-top:4px}
+.result .coin{display:inline-block;margin-top:12px;background:var(--gold2);color:#7A5E10;font-weight:900;padding:8px 18px;border-radius:99px;font-size:14px}
+.stars{font-size:30px;letter-spacing:5px;margin-top:10px;color:#E0BC4B}
+.wronglist{margin:16px 16px 0}
+.wronglist .w{background:var(--surface);border-radius:13px;padding:12px;margin-bottom:9px;box-shadow:0 2px 10px rgba(35,58,50,.05)}
+.wronglist .w .q{font-size:13px;font-weight:800;line-height:1.5}
+.wronglist .w .a{font-size:11.5px;color:var(--green);margin-top:5px;font-weight:700}
+.done-note{text-align:center;font-size:12px;color:var(--ink2);margin:14px 0 0;line-height:1.7}
+.hide{display:none!important}
+@media(max-width:360px){.target{width:104px;min-height:104px}.target .lbl{font-size:12px}.field{height:330px}.qtext{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="logo" id="logo"></span><span>知识射击场</span></div>
+    <a class="back" href="learn.html">返回学习馆</a>
+  </div>
+  <div id="screen"></div>
+</div>
+<script src="learn-data.js"></script>
+<script>
+var LKEY='egg-learn.v1', SKEY='egg-study-desk.v5';
+var SUBS=[{k:'chinese',n:'语文',tag:'语',bg:'var(--peach)',ink:'#B23A6B'},{k:'math',n:'数学',tag:'数',bg:'var(--blue)',ink:'#2A5C96'},{k:'english',n:'英语',tag:'英',bg:'var(--mint)',ink:'#1F7A52'},{k:'science',n:'科学',tag:'科',bg:'var(--purple)',ink:'#6B4FA0'}];
+var N=10; // 每局10题
+var ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>';
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function hashSeed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){var s=seed>>>0;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+function shuffle(arr,rand){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rand()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function lload(){try{var raw=localStorage.getItem(LKEY);if(raw){var d=JSON.parse(raw);return {learned:d.learned||{},quiz:d.quiz||{},shoot:d.shoot||{}};}}catch(e){}return {learned:{},quiz:{},shoot:{}};}
+var LD=lload();
+function lsave(){try{localStorage.setItem(LKEY,JSON.stringify(LD));}catch(e){}}
+function cards(sub){return (window.LEARN_BANK&&window.LEARN_BANK[sub])||[];}
+function readStudy(){try{var d=JSON.parse(localStorage.getItem(SKEY)||'{}');return d&&d.subjects&&d.shop&&d.log?d:null;}catch(e){return null;}}
+function grantStudyCoins(n){var d=readStudy();if(!d)return false;d.coinBonus=(Number(d.coinBonus)||0)+n;try{localStorage.setItem(SKEY,JSON.stringify(d));return true;}catch(e){return false;}}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+var mode='menu',curSub='',question=[],cur=0,score=0,combo=0,maxCombo=0,wrongQs=[],locked=false;
+var POS=[{x:22,y:22},{x:72,y:18},{x:26,y:68},{x:74,y:66},{x:50,y:40},{x:16,y:45},{x:84,y:45}];
+
+function buildGame(sub){
+  var list=cards(sub),rand=rng(hashSeed('shoot-'+sub+'-'+Date.now()));
+  return shuffle(list,rand).slice(0,N).map(function(c){
+    var correct=c.o[c.a],sh=shuffle(c.o,rand),ans=sh.indexOf(correct);
+    return {id:c.id,u:c.u,f:c.f,b:c.b,q:c.q,o:sh,a:ans,e:c.e};
+  });
+}
+function subInfo(k){return SUBS.filter(function(s){return s.k===k;})[0];}
+function render(){var s=document.getElementById('screen');s.innerHTML=mode==='menu'?viewMenu():mode==='game'?viewGame():viewResult();window.scrollTo(0,0);}
+
+function viewMenu(){
+  var h='<div class="hero"><div class="date">五年级上册 · 边玩边学</div><h1>举起枪，击倒正确答案！</h1><p>题目出来后，点中飘着的正确答案就能击倒它。连击越多分越高，打中还能看到知识点讲解。语数英科都能玩。</p></div>';
+  h+='<div class="sec-title"><h2>选一门学科开打</h2><span>每局 10 题</span></div><div class="sublist">';
+  SUBS.forEach(function(s){
+    var r=LD.shoot[s.k],badge=r&&r.best!==undefined?('最好 '+r.best+'/10'):'还没玩过';
+    h+='<div class="subrow" data-act="start" data-sub="'+s.k+'"><span class="ic" style="background:'+s.bg+';color:'+s.ink+'">'+s.tag+'</span>'+
+       '<span class="mid"><b>'+s.n+'射击场</b><small>'+badge+' · 击倒答案学知识</small></span><span class="go">开打 ›</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="card"><p class="hint"><b>怎么玩：</b>屏幕上飘着 4 个答案靶子，点题目对应的正确答案即击倒。连击越高加分越多；打错会提示，可再点正确答案。每局 10 题，按答对题数给蛋币，每种学科每天只结算一次。全部答对有额外奖励。</p></div>';
+  return h;
+}
+function viewGame(){
+  var q=question[cur],s=subInfo(curSub);
+  var h='<div class="game"><div class="hud"><span class="pill">'+s.n+' · 第 <b>'+(cur+1)+'/'+N+'</b></span><span class="pill">得分 <b id="scoreVal">'+score+'</b></span><span class="combo" id="comboPill">'+(combo>=2?'连击 ×'+combo:'准备射击')+'</span></div>';
+  h+='<div class="qbar"><i style="width:'+(cur/N*100)+'%"></i></div>';
+  h+='<div class="qtext">'+esc(q.q)+'</div><div class="qunit">'+esc(q.u)+'</div>';
+  h+='<div class="field" id="field"><div class="sky"><span class="cloud c1"></span><span class="cloud c2"></span></div>';
+  var slots=shuffle(POS,rng(hashSeed('pos-'+cur+'-'+q.id))).slice(0,4);
+  q.o.forEach(function(o,i){
+    var p=slots[i],dur=(2.6+(i%3)*0.5).toFixed(1),delay=(i*0.4).toFixed(1);
+    h+='<div class="target" data-act="shoot" data-i="'+i+'" style="left:'+p.x+'%;top:'+p.y+'%;--dur:'+dur+'s;--delay:'+delay+'s"><span class="ring"></span><span class="lbl">'+esc(o)+'</span><span class="tag">'+String.fromCharCode(65+i)+'</span></div>';
+  });
+  h+='<div id="teachSlot"></div></div></div>';
+  return h;
+}
+function viewResult(){
+  var c=N-wrongQs.length,coins=coinRule(c),r=LD.shoot[curSub]||{},granted=r.lastDate===todayStr()&&r.grantedToday;
+  var h='<div class="result"><div class="big">'+c+' / '+N+'</div><div class="sub">'+(c===N?'百发百中！太厉害':c>=7?'打得不错，继续加油':'别灰心，再练一局')+'</div>';
+  h+='<div class="stars">'+'★'.repeat(Math.max(1,Math.round(c/2)))+'☆'.repeat(5-Math.max(1,Math.round(c/2)))+'</div>';
+  h+='<div class="coin">'+(granted&&typeof coins==='number'?'获得 '+coins+' 蛋币':'今天这科已领过蛋币')+'</div></div>';
+  if(wrongQs.length){
+    h+='<div class="sec-title" style="margin-top:18px"><h2>打错的题</h2><span>'+wrongQs.length+' 道</span></div><div class="wronglist">';
+    wrongQs.forEach(function(q){h+='<div class="w"><div class="q">'+esc(q.q)+'</div><div class="a">正确答案：'+esc(q.o[q.a])+'</div></div>';});
+    h+='</div>';
+  }else{
+    h+='<div class="card" style="margin-top:18px"><p class="hint" style="color:var(--green);font-weight:800">全部击倒，没有错题！</p></div>';
+  }
+  h+='<button class="btn big" data-act="again" style="margin-top:18px">再打一局</button>';
+  h+='<button class="btn big ghost" data-act="menu">换一门学科</button>';
+  h+='<p class="done-note">每题答对 +1 蛋币，全对再多 +5。蛋币直接进入学习台。</p>';
+  return h;
+}
+function coinRule(c){return c+(c===N?5:0);}
+
+/* 音效：Web Audio 生成，无需外部文件 */
+var audioCtx=null;
+function sfx(type){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var ctx=audioCtx,t=ctx.currentTime;
+    function tone(f0,f1,dur,wave,vol){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=wave||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+dur);
+      g.gain.setValueAtTime(vol||0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur);
+    }
+    if(type==='hit'){tone(520,1100,.16,'sine',.22);}
+    else if(type==='miss'){tone(220,120,.2,'sawtooth',.14);}
+    else if(type==='win'){tone(523,523,.12,'sine',.16);setTimeout(function(){tone(659,659,.12,'sine',.16);},120);setTimeout(function(){tone(784,784,.2,'sine',.18);},240);}
+  }catch(e){}
+}
+function fx(el,x,y,color){
+  var f=document.getElementById('field');if(!f)return;
+  for(var i=0;i<10;i++){
+    var p=document.createElement('span');p.className='particle';
+    p.style.left=x+'px';p.style.top=y+'px';p.style.background=color||'#E0BC4B';
+    f.appendChild(p);
+    var a=(Math.PI*2/10)*i,dist=32+Math.random()*22;
+    p.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+(Math.cos(a)*dist)+'px,'+(Math.sin(a)*dist)+'px) scale(.3)',opacity:0}],{duration:520,easing:'ease-out'}).onfinish=function(){this.target.remove();};
+  }
+}
+function showTeach(q,ok){
+  var slot=document.getElementById('teachSlot');if(!slot)return;
+  slot.innerHTML='<div class="teach"><div class="'+(ok?'ok':'bad')+'">'+(ok?'击倒！+1 蛋币':'正确答案是：'+esc(q.o[q.a]))+'</div><div class="f">'+esc(q.f)+'</div><div class="b">'+esc(q.b)+'</div></div>';
+}
+function startGame(sub){curSub=sub;question=buildGame(sub);cur=0;score=0;combo=0;maxCombo=0;wrongQs=[];locked=false;mode='game';render();}
+function shoot(i){
+  if(locked)return;
+  var q=question[cur];
+  var field=document.getElementById('field'),tgt=field&&field.querySelector('[data-act="shoot"][data-i="'+i+'"]');
+  if(!tgt)return;
+  var rect=tgt.getBoundingClientRect(),fr=field.getBoundingClientRect();
+  var x=rect.left-fr.left+rect.width/2,y=rect.top-fr.top+rect.height/2;
+  var rp=document.createElement('span');rp.className='ripple';rp.style.left=x+'px';rp.style.top=y+'px';field.appendChild(rp);setTimeout(function(){rp.remove();},420);
+  var ok=(i===q.a);
+  if(ok){
+    locked=true;tgt.classList.add('shot');sfx('hit');fx(tgt,x,y,'#E0BC4B');
+    combo++;maxCombo=Math.max(maxCombo,combo);
+    var gain=10+Math.min(combo-1,5)*2;score+=gain;
+    var sf=document.createElement('span');sf.className='scorefly';sf.style.left=x+'px';sf.style.top=(y-10)+'px';sf.textContent='+'+gain;field.appendChild(sf);setTimeout(function(){sf.remove();},1000);
+    document.getElementById('scoreVal').textContent=score;
+    var cp=document.getElementById('comboPill');cp.textContent='连击 ×'+combo;cp.classList.remove('hot');void cp.offsetWidth;cp.classList.add('hot');
+    showTeach(q,true);
+    setTimeout(next,1150);
+  }else{
+    tgt.classList.remove('shake');void tgt.offsetWidth;tgt.classList.add('shake');sfx('miss');combo=0;
+    if(wrongQs.indexOf(q)<0)wrongQs.push(q);
+    var cp2=document.getElementById('comboPill');if(cp2)cp2.textContent='连击断了';
+    showTeach(q,false);
+  }
+}
+function next(){
+  if(cur<N-1){cur++;locked=false;render();return;}
+  finish();
+}
+function finish(){
+  var c=N-wrongQs.length,coins=coinRule(c);
+  var rec=LD.shoot[curSub]||{},granted=false;
+  if(rec.lastDate!==todayStr()){granted=true;rec.lastDate=todayStr();rec.grantedToday=true;}
+  rec.best=Math.max(rec.best||0,c);rec.correct=c;rec.score=score;rec.maxCombo=maxCombo;rec.at=Date.now();
+  LD.shoot[curSub]=rec;lsave();
+  if(granted)grantStudyCoins(coins);
+  sfx('win');mode='result';render();
+}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.dataset.act;
+  if(act==='start')startGame(el.dataset.sub);
+  else if(act==='shoot')shoot(Number(el.dataset.i));
+  else if(act==='again')startGame(curSub);
+  else if(act==='menu'){mode='menu';render();}
+});
+document.getElementById('logo').innerHTML=ICON;
+render();
+window.__shoot={getLD:function(){return JSON.parse(JSON.stringify(LD));},getState:function(){return {mode:mode,curSub:curSub,question:question,cur:cur,score:score,combo:combo,maxCombo:maxCombo,wrongQs:wrongQs.slice(),locked:locked};},startGame:startGame,shoot:shoot,next:next,coinRule:coinRule,LKEY:LKEY,SKEY:SKEY,N:N};
+</script>
+</body>
+</html>
