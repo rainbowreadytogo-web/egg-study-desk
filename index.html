@@ -70,6 +70,7 @@ button{cursor:pointer;border:none;background:none}
 .playentry:active{transform:translateY(1px)}
 .huntentry{background:linear-gradient(100deg,#6D3040,#8C2F39);box-shadow:0 4px 12px rgba(140,47,57,.2)}
 .quizentry{background:linear-gradient(100deg,#8A6B12,#C9A227);color:#fff;box-shadow:0 4px 12px rgba(201,162,39,.2)}
+.learnentry{background:linear-gradient(100deg,#2E6B52,#1F4D3D);color:#fff;box-shadow:0 4px 12px rgba(31,77,61,.2)}
 .playentry .pe-ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#F5D06F;flex:none}
 .playentry .pe-tx{flex:1;min-width:0}
 .playentry .pe-tx b{display:block;font-size:14px;font-weight:900}
@@ -703,7 +704,10 @@ function renderHero(s){
       '<span class="pe-go">追捕 ›</span></button>'+
     '<button class="playentry quizentry" data-act="quiz" aria-label="每日知识闯关"><span class="pe-ic">'+icon('badge',22)+'</span>'+
       '<span class="pe-tx"><b>每日知识闯关！</b><small>语数英科各 5 题 · 五年级上册课本 · 答对得蛋币</small></span>'+
-      '<span class="pe-go">闯关 ›</span></button>';
+      '<span class="pe-go">闯关 ›</span></button>'+
+    '<button class="playentry learnentry" data-act="learn" aria-label="学科学习馆"><span class="pe-ic">'+icon('book',22)+'</span>'+
+      '<span class="pe-tx"><b>学科学习馆！</b><small>每科 20 张知识卡 · 翻卡学习再闯关 · 先学后练</small></span>'+
+      '<span class="pe-go">学习 ›</span></button>';
 }
 function renderToday(s){
   var d=day(),c=dayCalc(d),th=tiers(d.goal);
@@ -891,6 +895,17 @@ function renderParent(){
   if(qrec&&qrec.done)h+='<div style="font-size:13px">今日答对 <b style="color:var(--green)">'+qrec.correct+' / 20</b>，获得 <b style="color:var(--gold)">'+qrec.coins+'</b> 蛋币 · 已在'+String(new Date(qrec.at).getHours()).padStart(2,'0')+':'+String(new Date(qrec.at).getMinutes()).padStart(2,'0')+'完成</div>';
   else h+='<div style="font-size:13px;color:var(--ink2)">今天还没做知识闯关</div>';
   h+='</div>';
+  // 学科学习馆进度（只读 egg-learn.v1）
+  var lrec=null;
+  try{lrec=JSON.parse(localStorage.getItem('egg-learn.v1')||'{}');}catch(e){}
+  var lrn=lrec&&lrec.learned||{},lqz=lrec&&lrec.quiz||{};
+  var lnames={chinese:'语文',math:'数学',english:'英语',science:'科学'};
+  h+='<div class="card pblock"><h3>学科学习馆进度</h3><p class="hint">孩子翻卡学习的收集进度和各科闯关最好成绩（先学后闯关）。</p><div style="font-size:12.5px;line-height:1.9">';
+  Object.keys(lnames).forEach(function(k){
+    var n=(lrn[k]||[]).length,bq=lqz[k]&&lqz[k].best!==undefined?('闯关最好 '+lqz[k].best+'/10'):'未闯关';
+    h+='<div>'+lnames[k]+'：收集 <b style="color:var(--green)">'+n+' / 20</b> 张 · '+bq+'</div>';
+  });
+  h+='</div></div>';
   h+='<div class="card pblock" style="border:1.5px solid #E8C65A"><h3>今日待确认'+(pend.length?' · '+pend.length+' 项':'')+'</h3>'+
     '<p class="hint">孩子完成任务后先到这里。确认后才真正加蛋币、解锁关卡；随手乱点的一律驳回即可。点错确认可点「撤销」。</p>';
   if(!pend.length)h+='<div style="font-size:13px;color:var(--ink2)">今天还没有待确认的任务</div>';
@@ -1136,6 +1151,7 @@ document.addEventListener('click',function(e){
     case 'play': window.location.href='game.html';break;
     case 'hunt': window.location.href='hunt.html';break;
     case 'quiz': window.location.href='quiz.html';break;
+    case 'learn': window.location.href='learn.html';break;
     case 'request': request(id);break;
     case 'fulfill': fulfill(id);break;
     case 'unlock':
