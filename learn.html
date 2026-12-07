@@ -157,7 +157,11 @@ function viewMenu(){
        '<span class="go">进入 ›</span></div>';
   });
   h+='</div>';
-  h+='<div class="card"><p class="hint"><b>怎么玩：</b>①打开学科，点卡片翻过来看讲解；看懂了点"我记住了"，卡片就被收集。②每科收集满 '+UNLOCK+' 张，解锁这科闯关。③闯关从这 20 个知识点里抽 10 题，答对 1 题 +1 蛋币，全对再多 +5。蛋币直接进入学习台。每科闯关奖励每天只结算一次。</p></div>';
+  h+='<div class="card" data-act="shoot" style="background:linear-gradient(100deg,#20324A,#315B7A);color:#fff;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:70px">'+
+     '<span style="width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none">'+ICON+'</span>'+
+     '<span style="flex:1"><b style="font-size:15px;display:block">知识射击场！</b><small style="font-size:11px;opacity:.9">飘着答案靶子，点中击倒它 · 连击加分 · 边玩边学</small></span>'+
+     '<span style="font-size:12px;font-weight:800;opacity:.9">开打 ›</span></div>';
+  h+='<div class="card"><p class="hint"><b>怎么玩：</b>①打开学科，点卡片翻过来看讲解；看懂了点"我记住了"，卡片就被收集。②每科收集满 '+UNLOCK+' 张，解锁这科闯关。③闯关从这 20 个知识点里抽 10 题，答对 1 题 +1 蛋币，全对再多 +5。④或者去「知识射击场」，点中飘着的正确答案击倒它，连击越高分越高。蛋币直接进入学习台，每天只结算一次。</p></div>';
   return h;
 }
 function viewStudy(){
@@ -253,6 +257,7 @@ document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el)return;
   var act=el.dataset.act;
   if(act==='open')openSub(el.dataset.sub);
+  else if(act==='shoot')window.location.href='shoot.html';
   else if(act==='flip')flip(el.dataset.id);
   else if(act==='memorize')memorize(el.dataset.id);
   else if(act==='goquiz')startQuiz();
