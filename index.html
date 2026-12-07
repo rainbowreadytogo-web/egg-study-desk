@@ -71,6 +71,7 @@ button{cursor:pointer;border:none;background:none}
 .huntentry{background:linear-gradient(100deg,#6D3040,#8C2F39);box-shadow:0 4px 12px rgba(140,47,57,.2)}
 .quizentry{background:linear-gradient(100deg,#8A6B12,#C9A227);color:#fff;box-shadow:0 4px 12px rgba(201,162,39,.2)}
 .learnentry{background:linear-gradient(100deg,#2E6B52,#1F4D3D);color:#fff;box-shadow:0 4px 12px rgba(31,77,61,.2)}
+.shootentry{background:linear-gradient(100deg,#20324A,#315B7A);color:#fff;box-shadow:0 4px 12px rgba(32,50,74,.2)}
 .playentry .pe-ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#F5D06F;flex:none}
 .playentry .pe-tx{flex:1;min-width:0}
 .playentry .pe-tx b{display:block;font-size:14px;font-weight:900}
@@ -707,7 +708,10 @@ function renderHero(s){
       '<span class="pe-go">闯关 ›</span></button>'+
     '<button class="playentry learnentry" data-act="learn" aria-label="学科学习馆"><span class="pe-ic">'+icon('book',22)+'</span>'+
       '<span class="pe-tx"><b>学科学习馆！</b><small>每科 20 张知识卡 · 翻卡学习再闯关 · 先学后练</small></span>'+
-      '<span class="pe-go">学习 ›</span></button>';
+      '<span class="pe-go">学习 ›</span></button>'+
+    '<button class="playentry shootentry" data-act="shoot" aria-label="知识射击场"><span class="pe-ic">'+icon('sword',22)+'</span>'+
+      '<span class="pe-tx"><b>知识射击场！</b><small>点中飘着的答案击倒它 · 连击加分 · 边玩边学</small></span>'+
+      '<span class="pe-go">开打 ›</span></button>';
 }
 function renderToday(s){
   var d=day(),c=dayCalc(d),th=tiers(d.goal);
@@ -898,12 +902,13 @@ function renderParent(){
   // 学科学习馆进度（只读 egg-learn.v1）
   var lrec=null;
   try{lrec=JSON.parse(localStorage.getItem('egg-learn.v1')||'{}');}catch(e){}
-  var lrn=lrec&&lrec.learned||{},lqz=lrec&&lrec.quiz||{};
+  var lrn=lrec&&lrec.learned||{},lqz=lrec&&lrec.quiz||{},lst=lrec&&lrec.shoot||{};
   var lnames={chinese:'语文',math:'数学',english:'英语',science:'科学'};
-  h+='<div class="card pblock"><h3>学科学习馆进度</h3><p class="hint">孩子翻卡学习的收集进度和各科闯关最好成绩（先学后闯关）。</p><div style="font-size:12.5px;line-height:1.9">';
+  h+='<div class="card pblock"><h3>学科学习馆进度</h3><p class="hint">孩子翻卡学习的收集进度、各科闯关和知识射击场最好成绩（先学后闯关）。</p><div style="font-size:12.5px;line-height:1.9">';
   Object.keys(lnames).forEach(function(k){
-    var n=(lrn[k]||[]).length,bq=lqz[k]&&lqz[k].best!==undefined?('闯关最好 '+lqz[k].best+'/10'):'未闯关';
-    h+='<div>'+lnames[k]+'：收集 <b style="color:var(--green)">'+n+' / 20</b> 张 · '+bq+'</div>';
+    var n=(lrn[k]||[]).length,bq=lqz[k]&&lqz[k].best!==undefined?('闯关 '+lqz[k].best+'/10'):'闯关未做';
+    var bs=lst[k]&&lst[k].best!==undefined?('射击最好 '+lst[k].best+'/10'):'射击未玩';
+    h+='<div>'+lnames[k]+'：收集 <b style="color:var(--green)">'+n+' / 20</b> 张 · '+bq+' · '+bs+'</div>';
   });
   h+='</div></div>';
   h+='<div class="card pblock" style="border:1.5px solid #E8C65A"><h3>今日待确认'+(pend.length?' · '+pend.length+' 项':'')+'</h3>'+
@@ -1152,6 +1157,7 @@ document.addEventListener('click',function(e){
     case 'hunt': window.location.href='hunt.html';break;
     case 'quiz': window.location.href='quiz.html';break;
     case 'learn': window.location.href='learn.html';break;
+    case 'shoot': window.location.href='shoot.html';break;
     case 'request': request(id);break;
     case 'fulfill': fulfill(id);break;
     case 'unlock':
