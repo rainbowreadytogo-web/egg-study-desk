@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="学科学习馆">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>学科学习馆 · 五年级上册</title>
+<style>
+:root{--green:#1F4D3D;--green2:#E8F1EC;--gold:#C9A227;--gold2:#F7EFD6;--wine:#8C2F39;--ink:#213A32;--ink2:#63756D;--ink3:#93A09A;--line:#E8E3D6;--bg:#F7F4EC;--surface:#fff;--peach:#FBEDE3;--blue:#E7F0FA;--mint:#E6F4EC;--purple:#F0EAF9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:26px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;gap:10px}
+.topbar .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px}
+.topbar .logo{width:34px;height:34px;border-radius:12px;background:var(--green);color:#F5D06F;display:grid;place-items:center}
+.topbar .back{font-size:12px;color:var(--green);font-weight:800;text-decoration:none;padding:8px 10px;border-radius:10px;background:var(--green2);cursor:pointer}
+.hero{background:linear-gradient(135deg,#1F4D3D,#2E6B52);color:#fff;border-radius:20px;padding:18px 20px;margin:4px 14px 16px;box-shadow:0 6px 18px rgba(31,77,61,.18)}
+.hero .date{font-size:11.5px;opacity:.82}
+.hero h1{font-size:20px;margin:6px 0 4px;font-weight:900}
+.hero p{font-size:12px;opacity:.92;margin:0;line-height:1.6}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:0 16px 10px}
+.sec-title h2{font-size:15px;margin:0;font-weight:900}
+.sec-title span{font-size:11px;color:var(--ink3)}
+.card{background:var(--surface);border-radius:16px;padding:15px;margin:0 14px 12px;box-shadow:0 2px 10px rgba(35,58,50,.05)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:14px;border:none;background:var(--green);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn.big{width:calc(100% - 28px);margin:2px 14px 12px;min-height:54px;font-size:16px;box-shadow:0 5px 0 #17382C}
+.btn.gold{background:linear-gradient(180deg,#E0BC4B,#C9A227);color:#3A2E08;box-shadow:0 5px 0 #A5841C}
+.btn.ghost{background:var(--green2);color:var(--green);box-shadow:none}
+.btn.wine{background:var(--wine);box-shadow:0 5px 0 #6D222B}
+.btn:disabled{opacity:.5;box-shadow:none}
+.hint{font-size:11.5px;color:var(--ink2);line-height:1.7;margin:0}
+/* 学科选择 */
+.sublist{margin:0 14px 12px;display:flex;flex-direction:column;gap:11px}
+.subrow{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(35,58,50,.05);cursor:pointer;min-height:74px}
+.subrow:active{transform:translateY(1px)}
+.subrow .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}
+.subrow .mid{flex:1;min-width:0}
+.subrow .mid b{font-size:15px;display:block}
+.subrow .mid small{font-size:11px;color:var(--ink2);display:block;margin-top:3px}
+.subrow .mid .pbar{height:6px;background:#EFEADF;border-radius:99px;margin-top:7px;overflow:hidden}
+.subrow .mid .pbar i{display:block;height:100%;border-radius:99px}
+.subrow .go{font-size:12px;color:var(--ink3);font-weight:800;flex:none}
+.statline{display:flex;gap:10px;margin:0 14px 12px}
+.statline .st{flex:1;background:var(--surface);border-radius:14px;padding:12px;text-align:center;box-shadow:0 2px 10px rgba(35,58,50,.05)}
+.statline .st b{display:block;font-size:20px;color:var(--green)}
+.statline .st span{font-size:10.5px;color:var(--ink2)}
+/* 学习进度条 */
+.learnhead{margin:0 14px 12px}
+.learnhead .row{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:8px}
+.learnhead .row em{font-style:normal;color:var(--gold);font-size:15px}
+.lbar{height:12px;background:#EFEADF;border-radius:99px;overflow:hidden}
+.lbar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#E8C65A);border-radius:99px;transition:width .35s}
+.unlockmsg{font-size:11.5px;color:var(--ink2);margin-top:8px;line-height:1.6}
+/* 翻卡网格 */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:0 14px 14px}
+.flipcard{min-height:132px;border-radius:16px;padding:13px;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;box-shadow:0 2px 10px rgba(35,58,50,.06);border:1.5px solid transparent;animation:pop .28s ease}
+@keyframes pop{from{transform:scale(.94);opacity:.5}to{transform:scale(1);opacity:1}}
+.flipcard .unit{font-size:10px;color:var(--ink3);position:absolute;top:10px;left:13px;right:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flipcard .front{font-size:16px;font-weight:900;line-height:1.35;text-align:center;word-break:break-word}
+.flipcard .backtxt{font-size:11.5px;line-height:1.6;color:var(--ink);display:none}
+.flipcard.open{background:var(--surface)!important;min-height:158px;justify-content:center;padding:12px 13px}
+.flipcard.open .unit{display:none}
+.flipcard.open .front{display:none}
+.flipcard.open .backtxt{display:block;width:100%}
+.flipcard .chk{position:absolute;top:8px;right:9px;width:22px;height:22px;border-radius:50%;background:#4A9B72;color:#fff;display:none;place-items:center;font-size:13px;font-weight:900}
+.flipcard.learned .chk{display:grid}
+.flipcard.learned{border-color:#9CCFB0}
+.membtn{margin-top:9px;min-height:38px;border:none;border-radius:11px;background:var(--green);color:#fff;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit}
+.membtn.done{background:var(--green2);color:var(--green)}
+/* 答题 */
+.qtop{padding:14px 16px 0}
+.qtop .row{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink2)}
+.qbar{height:9px;border-radius:99px;background:#E9E4D8;overflow:hidden;margin-top:8px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#E0BC4B);border-radius:99px;transition:width .3s}
+.qsubject{display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;margin-top:14px}
+.qbody{margin:12px 16px 0}
+.qbody .unit{font-size:11px;color:var(--ink3);margin-bottom:7px}
+.qbody .qtext{font-size:18px;font-weight:800;line-height:1.55;min-height:56px}
+.opts{margin:18px 16px 0;display:flex;flex-direction:column;gap:10px}
+.opt{min-height:52px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line);font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt .k{width:28px;height:28px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:900;flex:none;color:var(--ink2)}
+.opt.right{background:#E6F4EC;border-color:#4A9B72;color:#22563B}
+.opt.right .k{background:#4A9B72;color:#fff}
+.opt.wrong{background:#FBECEE;border-color:#C25B66;color:#8C2F39}
+.opt.wrong .k{background:#C25B66;color:#fff}
+.opt.dim{opacity:.55}
+.feedback{margin:16px 16px 0;border-radius:15px;padding:14px;background:var(--gold2);border:1.5px solid #EAD79C}
+.feedback .hd{font-weight:900;font-size:14px;margin-bottom:6px}
+.feedback .hd.ok{color:#22563B}
+.feedback .hd.no{color:var(--wine)}
+.feedback .ex{font-size:12.5px;color:#5A4A22;line-height:1.7}
+.nextbar{margin:16px 16px 0}
+.nextbar .btn{width:100%}
+/* 结算 */
+.result{text-align:center;padding:26px 20px 8px}
+.result .big{font-size:38px;font-weight:900;color:var(--green)}
+.result .sub{font-size:13px;color:var(--ink2);margin-top:4px}
+.result .coin{display:inline-block;margin-top:12px;background:var(--gold2);color:#7A5E10;font-weight:900;padding:8px 18px;border-radius:99px;font-size:14px}
+.wronglist{margin:16px 16px 0}
+.wronglist .w{background:var(--surface);border-radius:13px;padding:12px;margin-bottom:9px;box-shadow:0 2px 10px rgba(35,58,50,.05)}
+.wronglist .w .q{font-size:13px;font-weight:800;line-height:1.5}
+.wronglist .w .a{font-size:11.5px;color:var(--green);margin-top:5px;font-weight:700}
+.done-note{text-align:center;font-size:12px;color:var(--ink2);margin:14px 0 0;line-height:1.7}
+.hide{display:none!important}
+@media(max-width:360px){.grid{gap:8px}.flipcard{padding:11px;min-height:124px}.flipcard .front{font-size:14px}.flipcard .backtxt{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="logo" id="logo"></span><span>学科学习馆</span></div>
+    <a class="back" href="index.html">返回学习台</a>
+  </div>
+  <div id="screen"></div>
+</div>
+<script src="learn-data.js"></script>
+<script>
+var LKEY='egg-learn.v1', SKEY='egg-study-desk.v5';
+var SUBS=[{k:'chinese',n:'语文',tag:'语',bg:'var(--peach)',ink:'#B23A6B',hex:'#B23A6B'},{k:'math',n:'数学',tag:'数',bg:'var(--blue)',ink:'#2A5C96',hex:'#2A5C96'},{k:'english',n:'英语',tag:'英',bg:'var(--mint)',ink:'#1F7A52',hex:'#1F7A52'},{k:'science',n:'科学',tag:'科',bg:'var(--purple)',ink:'#6B4FA0',hex:'#6B4FA0'}];
+var UNLOCK=12; // 学够 12 张解锁该科闯关
+var ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function hashSeed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){var s=seed>>>0;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+function shuffle(arr,rand){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rand()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function lload(){try{var raw=localStorage.getItem(LKEY);if(raw){var d=JSON.parse(raw);return {learned:d.learned||{},quiz:d.quiz||{}};}}catch(e){}return {learned:{},quiz:{}};}
+var LD=lload();
+function lsave(){try{localStorage.setItem(LKEY,JSON.stringify(LD));}catch(e){}}
+function cards(sub){return (window.LEARN_BANK&&window.LEARN_BANK[sub])||[];}
+function learnedList(sub){return LD.learned[sub]||[];}
+function isLearned(sub,id){return learnedList(sub).indexOf(id)>=0;}
+function readStudy(){try{var d=JSON.parse(localStorage.getItem(SKEY)||'{}');return d&&d.subjects&&d.shop&&d.log?d:null;}catch(e){return null;}}
+function grantStudyCoins(n){var d=readStudy();if(!d)return false;d.coinBonus=(Number(d.coinBonus)||0)+n;try{localStorage.setItem(SKEY,JSON.stringify(d));return true;}catch(e){return false;}}
+
+var mode='menu',curSub='',opened={},quizList=[],qcur=0,qans={},qgrade=null;
+
+function render(){document.getElementById('screen').innerHTML=mode==='menu'?viewMenu():mode==='study'?viewStudy():mode==='quiz'?viewQuiz():viewResult();window.scrollTo(0,0);}
+function subInfo(k){return SUBS.filter(function(s){return s.k===k;})[0];}
+function viewMenu(){
+  var h='<div class="hero"><div class="date">五年级上册 · 先学后闯关</div><h1>学一学，再闯关</h1><p>每科 20 张知识卡，点开看懂就收集；收集满 '+UNLOCK+' 张解锁这一科的闯关。答对还有蛋币拿。</p></div>';
+  var totalLearned=0,totalCards=0;
+  SUBS.forEach(function(s){totalLearned+=learnedList(s.k).length;totalCards+=cards(s.k).length;});
+  h+='<div class="statline"><div class="st"><b>'+totalLearned+'</b><span>已收集知识卡</span></div><div class="st"><b>'+totalCards+'</b><span>全部卡片</span></div></div>';
+  h+='<div class="sec-title"><h2>选一门学科</h2><span>点进去学</span></div><div class="sublist">';
+  SUBS.forEach(function(s){
+    var n=learnedList(s.k).length,tot=cards(s.k).length,pct=tot?Math.round(n/tot*100):0;
+    var qr=LD.quiz[s.k],badge=qr&&qr.best!==undefined?('闯关最好 '+qr.best+'/10'):(n>=UNLOCK?'可闯关':'未解锁闯关');
+    h+='<div class="subrow" data-act="open" data-sub="'+s.k+'">'+
+       '<span class="ic" style="background:'+s.bg+';color:'+s.ink+'">'+s.tag+'</span>'+
+       '<span class="mid"><b>'+s.n+'</b><small>已收集 '+n+' / '+tot+' · '+badge+'</small>'+
+       '<span class="pbar"><i style="width:'+pct+'%;background:'+s.hex+'"></i></span></span>'+
+       '<span class="go">进入 ›</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="card"><p class="hint"><b>怎么玩：</b>①打开学科，点卡片翻过来看讲解；看懂了点"我记住了"，卡片就被收集。②每科收集满 '+UNLOCK+' 张，解锁这科闯关。③闯关从这 20 个知识点里抽 10 题，答对 1 题 +1 蛋币，全对再多 +5。蛋币直接进入学习台。每科闯关奖励每天只结算一次。</p></div>';
+  return h;
+}
+function viewStudy(){
+  var s=subInfo(curSub),list=cards(curSub),n=learnedList(curSub).length,pct=list.length?Math.round(n/list.length*100):0;
+  var h='<div class="learnhead" style="margin-top:6px"><div class="row"><span>'+s.n+' · 知识卡收集</span><em>'+n+' / '+list.length+'</em></div><div class="lbar"><i style="width:'+pct+'%"></i></div><div class="unlockmsg">'+(n>=UNLOCK?'已解锁闯关！学完可以点下面的按钮去检验。':'再收集 '+(UNLOCK-n)+' 张就能解锁这一科的闯关。')+'</div></div>';
+  h+='<div class="grid">';
+  list.forEach(function(c){
+    var op=!!opened[c.id],ln=isLearned(curSub,c.id);
+    var bg=ln?'#E9F5EE':(op?'#fff':s.bg);
+    h+='<div class="flipcard'+(op?' open':'')+(ln?' learned':'')+'" data-act="flip" data-id="'+c.id+'" style="background:'+bg+'">'+
+       '<span class="unit">'+esc(c.u)+'</span>'+
+       '<span class="chk">✓</span>'+
+       '<div class="front" style="color:'+(ln?'#1F4D3D':s.ink)+'">'+esc(c.f)+'</div>'+
+       '<div class="backtxt">'+esc(c.b)+'<button class="membtn'+(ln?' done':'')+'" data-act="memorize" data-id="'+c.id+'">'+(ln?'已收集 ✓':'我记住了')+'</button></div>'+
+       '</div>';
+  });
+  h+='</div>';
+  h+='<button class="btn big gold" data-act="goquiz" '+(n<UNLOCK?'disabled':'')+'>'+(n>=UNLOCK?'去闯关（10 题）':'再收集 '+(UNLOCK-n)+' 张解锁闯关')+'</button>';
+  h+='<button class="btn big ghost" data-act="menu">返回学科选择</button>';
+  return h;
+}
+function buildQuiz(sub){
+  var list=cards(sub),rand=rng(hashSeed('learn-'+sub+'-'+(LD.quiz[sub]&&LD.quiz[sub].lastDate||'')+'-'+Date.now()));
+  return shuffle(list,rand).slice(0,10).map(function(c){
+    var correct=c.o[c.a],sh=shuffle(c.o,rand),ans=sh.indexOf(correct);
+    return {id:c.id,u:c.u,q:c.q,o:sh,a:ans,e:c.e};
+  });
+}
+function viewQuiz(){
+  var s=subInfo(curSub),q=quizList[qcur];
+  var h='<div class="qtop"><div class="row"><span>第 '+(qcur+1)+' / 10 题</span><span>已答对 '+correctSoFar()+'</span></div><div class="qbar"><i style="width:'+(qcur/10*100)+'%"></i></div><span class="qsubject" style="background:'+s.bg+';color:'+s.ink+'">'+s.n+' · 闯关检验</span></div>';
+  h+='<div class="qbody"><div class="unit">'+esc(q.u)+'</div><div class="qtext">'+esc(q.q)+'</div></div>';
+  h+='<div class="opts">';
+  var picked=qans[q.id],locked=picked!==undefined;
+  q.o.forEach(function(o,i){
+    var cls='opt',k=String.fromCharCode(65+i);
+    if(locked){if(i===q.a)cls+=' right';else if(i===picked)cls+=' wrong';else cls+=' dim';}
+    h+='<button class="'+cls+'" data-act="'+(locked?'none':'qans')+'" data-i="'+i+'"><span class="k">'+k+'</span><span>'+esc(o)+'</span></button>';
+  });
+  h+='</div>';
+  if(locked){
+    var ok=picked===q.a;
+    h+='<div class="feedback"><div class="hd '+(ok?'ok':'no')+'">'+(ok?'答对了！+1 蛋币':'答错了，记一下正确答案')+'</div><div class="ex">'+esc(q.e)+'</div></div>';
+    h+='<div class="nextbar"><button class="btn '+(ok?'':'wine')+'" data-act="qnext">'+(qcur===9?'查看成绩':'下一题')+'</button></div>';
+  }
+  return h;
+}
+function correctSoFar(){var n=0;quizList.forEach(function(q){if(qans[q.id]!==undefined&&qans[q.id]===q.a)n++;});return n;}
+function coinRule10(c){return c+(c===10?5:0);}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function viewResult(){
+  var s=subInfo(curSub),c=qgrade.correct,coins=qgrade.coins;
+  var h='<div class="result"><div class="big">'+c+' / 10</div><div class="sub">'+(c===10?'全对！本领真扎实':c>=7?'不错，继续保持':'有进步，错题要看解析哦')+'</div><div class="coin">'+(qgrade.granted?'获得 '+coins+' 蛋币':'今天这科已领过蛋币')+'</div></div>';
+  var wrong=quizList.filter(function(q){return qans[q.id]!==q.a;});
+  if(wrong.length){
+    h+='<div class="sec-title" style="margin-top:18px"><h2>错题回顾</h2><span>'+wrong.length+' 道</span></div><div class="wronglist">';
+    wrong.forEach(function(q){h+='<div class="w"><div class="q">'+esc(q.q)+'</div><div class="a">正确答案：'+String.fromCharCode(65+q.a)+' · '+esc(q.o[q.a])+'</div></div>';});
+    h+='</div>';
+  }else{
+    h+='<div class="card" style="margin-top:18px"><p class="hint" style="color:var(--green);font-weight:800">全部答对，没有错题！</p></div>';
+  }
+  h+='<button class="btn big" data-act="menu" style="margin-top:18px">返回学科选择</button>';
+  h+='<button class="btn big ghost" data-act="menu">再学一门</button>';
+  h+='<p class="done-note">今天的闯关成绩已记录。明天再来，题目会重新抽。</p>';
+  return h;
+}
+
+function openSub(k){curSub=k;opened={};mode='study';render();}
+function flip(id){opened[id]=!opened[id];render();}
+function memorize(id){
+  var arr=learnedList(curSub);
+  if(arr.indexOf(id)<0){arr.push(id);LD.learned[curSub]=arr;lsave();}
+  opened[id]=false;render();
+}
+function startQuiz(){quizList=buildQuiz(curSub);qcur=0;qans={};qgrade=null;mode='quiz';render();}
+function qanswer(i){var q=quizList[qcur];if(qans[q.id]!==undefined)return;qans[q.id]=i;render();}
+function qnext(){
+  if(qcur<9){qcur++;render();return;}
+  var c=correctSoFar(),coins=coinRule10(c);
+  var rec=LD.quiz[curSub]||{};
+  var granted=false;
+  if(rec.lastDate!==todayStr()){granted=true;rec.lastDate=todayStr();}
+  rec.best=Math.max(rec.best||0,c);rec.correct=c;rec.at=Date.now();
+  LD.quiz[curSub]=rec;lsave();
+  if(granted){grantStudyCoins(coins);rec.coins=coins;lsave();}
+  else{coins=0;}
+  qgrade={correct:c,coins:coins,granted:granted};mode='result';render();
+}
+
+document.addEventListener('click',function(e){
+  var mem=e.target.closest('[data-act="memorize"]');
+  if(mem){e.stopPropagation();memorize(mem.dataset.id);return;}
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.dataset.act;
+  if(act==='open')openSub(el.dataset.sub);
+  else if(act==='flip')flip(el.dataset.id);
+  else if(act==='memorize')memorize(el.dataset.id);
+  else if(act==='goquiz')startQuiz();
+  else if(act==='qans')qanswer(Number(el.dataset.i));
+  else if(act==='qnext')qnext();
+  else if(act==='menu'){mode='menu';render();}
+});
+document.getElementById('logo').innerHTML=ICON;
+render();
+window.__learn={getLD:function(){return JSON.parse(JSON.stringify(LD));},getState:function(){return {mode:mode,curSub:curSub,opened:opened,quizList:quizList,qcur:qcur,qans:qans,qgrade:qgrade};},openSub:openSub,flip:flip,memorize:memorize,startQuiz:startQuiz,qanswer:qanswer,qnext:qnext,coinRule10:coinRule10,LKEY:LKEY,SKEY:SKEY,UNLOCK:UNLOCK};
+</script>
+</body>
+</html>
