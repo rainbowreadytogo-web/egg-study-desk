@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="玩学游戏乐园">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>玩学游戏乐园 · 五年级上册</title>
+<style>
+:root{--green:#1F4D3D;--green2:#E8F1EC;--gold:#C9A227;--gold2:#F7EFD6;--wine:#8C2F39;--ink:#213A32;--ink2:#63756D;--ink3:#93A09A;--line:#E8E3D6;--bg:#F7F4EC;--surface:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:26px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;gap:10px}
+.topbar .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px}
+.topbar .logo{width:34px;height:34px;border-radius:12px;background:var(--green);color:#F5D06F;display:grid;place-items:center;font-size:18px}
+.topbar .back{font-size:12px;color:var(--green);font-weight:800;text-decoration:none;padding:9px 12px;border-radius:10px;background:var(--green2);cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.hero{background:linear-gradient(135deg,#1F4D3D,#2E6B52);color:#fff;border-radius:20px;padding:18px 20px;margin:4px 14px 14px;box-shadow:0 6px 18px rgba(31,77,61,.2)}
+.hero .date{font-size:11.5px;opacity:.82}
+.hero h1{font-size:20px;margin:6px 0 4px;font-weight:900}
+.hero p{font-size:12px;opacity:.92;margin:0;line-height:1.6}
+.hero .coins{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:rgba(255,255,255,.16);border-radius:99px;padding:7px 14px;font-weight:900;font-size:13px}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:14px 16px 10px}
+.sec-title h2{font-size:15px;margin:0;font-weight:900}
+.sec-title span{font-size:11px;color:var(--ink3)}
+.hint{font-size:11.5px;color:var(--ink2);line-height:1.7;margin:0}
+/* 学科选择 */
+.chips{display:flex;gap:8px;margin:0 14px 6px;flex-wrap:wrap}
+.chip{flex:1;min-width:72px;min-height:44px;border-radius:13px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:13px;color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:.15s}
+.chip.on{border-color:var(--green);background:var(--green2);color:var(--green)}
+/* 游戏卡网格 */
+.games{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:0 14px 14px}
+.gcard{border-radius:18px;padding:16px 14px;min-height:132px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12);display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s}
+.gcard:active{transform:scale(.97)}
+.gcard .em{font-size:30px;line-height:1}
+.gcard .nm{font-weight:900;font-size:15px;margin-top:6px}
+.gcard .ds{font-size:10.5px;opacity:.9;line-height:1.5;margin-top:3px}
+.gcard .best{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 8px;font-size:9.5px;font-weight:800}
+.g1{background:linear-gradient(140deg,#C9A227,#E0BC4B)}
+.g2{background:linear-gradient(140deg,#8C2F39,#B5474F)}
+.g3{background:linear-gradient(140deg,#20324A,#315B7A)}
+.g4{background:linear-gradient(140deg,#2E6B52,#1F4D3D)}
+.g5{background:linear-gradient(140deg,#5B3B7A,#7B4FA3)}
+/* 通用 HUD */
+.hud{display:flex;align-items:center;gap:8px;margin:0 14px 12px;flex-wrap:wrap}
+.hud .pill{background:var(--surface);border-radius:12px;padding:9px 12px;box-shadow:0 2px 10px rgba(35,58,50,.05);font-size:12px;font-weight:800;display:flex;align-items:center;gap:5px;min-height:44px}
+.hud .pill b{font-size:15px;color:var(--green)}
+.hud .sp{margin-left:auto}
+.qbar{height:8px;border-radius:99px;background:#E9E4D8;overflow:hidden;margin:0 14px 12px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#E0BC4B);border-radius:99px;transition:width .3s}
+.card{background:var(--surface);border-radius:16px;padding:15px;margin:0 14px 12px;box-shadow:0 2px 10px rgba(35,58,50,.05)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:14px;border:none;background:var(--green);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(1px)}
+.btn.big{width:calc(100% - 28px);margin:2px 14px 12px;min-height:54px;font-size:16px;box-shadow:0 5px 0 #17382C}
+.btn.gold{background:linear-gradient(180deg,#E0BC4B,#C9A227);color:#3A2E08;box-shadow:0 5px 0 #A5841C}
+.btn.ghost{background:var(--green2);color:var(--green);box-shadow:none}
+/* 连连看 / 记忆翻牌 网格 */
+.matchgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 14px 14px}
+.mtile{min-height:78px;border-radius:14px;padding:8px 6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:800;line-height:1.35;cursor:pointer;border:2px solid var(--line);background:var(--surface);word-break:break-word;transition:.12s}
+.mtile.q{background:var(--green2);color:var(--green);border-color:#CDE3D8}
+.mtile.a{background:var(--gold2);color:#6B5410;border-color:#EBDCA8}
+.mtile.sel{outline:3px solid var(--gold);border-color:var(--gold);transform:scale(.96)}
+.mtile.gone{opacity:.18;pointer-events:none;transform:scale(.9)}
+.mtile.back{background:linear-gradient(140deg,#1F4D3D,#2E6B52);color:transparent;border-color:transparent;position:relative}
+.mtile.back::after{content:"?";position:absolute;color:#F5D06F;font-size:26px;font-weight:900}
+.mtile.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mtile.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(.9)}}
+/* 抢答 */
+.rushq{text-align:center;font-size:19px;font-weight:900;line-height:1.5;margin:6px 14px 14px;min-height:56px}
+.opts{display:flex;flex-direction:column;gap:10px;margin:0 14px 14px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-size:14.5px;font-weight:700;padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}
+.opt .k{width:30px;height:30px;border-radius:9px;background:var(--green2);color:var(--green);display:grid;place-items:center;font-weight:900;flex:none;font-size:13px}
+.opt.right{border-color:#3E9B6B;background:#E7F5EE}
+.opt.right .k{background:#3E9B6B;color:#fff}
+.opt.wrong{border-color:#C0392B;background:#FBE9E7}
+.opt.wrong .k{background:#C0392B;color:#fff}
+/* 大富翁棋盘 */
+.board{display:flex;flex-wrap:wrap;gap:6px;margin:0 14px 14px;justify-content:center}
+.cell{width:calc(25% - 5px);aspect-ratio:1;border-radius:12px;background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--ink2);position:relative;text-align:center;padding:4px}
+.cell .ci{font-size:19px;line-height:1}
+.cell.t-q{background:var(--green2);border-color:#CDE3D8;color:var(--green)}
+.cell.t-b{background:var(--gold2);border-color:#EBDCA8;color:#6B5410}
+.cell.t-f{background:#E7EEFB;border-color:#C4D5F0;color:#2B5287}
+.cell.t-s{background:#F2EEE7;border-color:#E4DDD0;color:#8A7E6A}
+.cell.here{outline:3px solid var(--wine);border-color:var(--wine);box-shadow:0 0 0 3px rgba(140,47,57,.15)}
+.cell.here::after{content:"★";position:absolute;top:-6px;right:-4px;color:var(--wine);font-size:16px}
+.dice{width:64px;height:64px;border-radius:16px;background:linear-gradient(145deg,#fff,#EDE8DC);border:2px solid var(--line);display:grid;place-items:center;font-size:30px;font-weight:900;color:var(--green);margin:0 auto 12px;box-shadow:0 4px 12px rgba(0,0,0,.1);cursor:pointer}
+.dice:active{transform:scale(.95)}
+.dice.roll{animation:roll .5s}
+@keyframes roll{0%{transform:rotate(0)}50%{transform:rotate(180deg) scale(1.1)}100%{transform:rotate(360deg)}}
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(20,30,26,.5);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal{background:var(--surface);border-radius:20px;padding:20px;width:100%;max-width:420px;box-shadow:0 16px 48px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal .mq{font-size:16px;font-weight:800;line-height:1.5;margin:8px 0 14px}
+.modal .opt{min-height:50px}
+.tea{margin-top:12px;padding:12px;border-radius:12px;background:var(--gold2);font-size:12.5px;line-height:1.7;color:#5A4710}
+/* 结算 */
+.result{text-align:center;padding:24px 18px}
+.result .bigem{font-size:56px}
+.result h2{font-size:22px;margin:8px 0}
+.result .score{font-size:15px;color:var(--ink2);line-height:2;margin:10px 0 18px}
+.result .score b{color:var(--green);font-size:20px}
+.result .gain{display:inline-block;background:linear-gradient(180deg,#E0BC4B,#C9A227);color:#3A2E08;border-radius:14px;padding:12px 22px;font-weight:900;font-size:15px;margin-bottom:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="logo">🎮</div><span>玩学游戏乐园</span></div>
+    <div class="back" data-act="home">← 学习台</div>
+  </div>
+  <div id="view"></div>
+</div>
+<script src="quiz-data.js"></script>
+<script src="learn-data.js"></script>
+<script>
+var QB=(typeof QUIZ_BANK!=='undefined')?QUIZ_BANK:null;
+var LB=(typeof LEARN_BANK!=='undefined')?LEARN_BANK:null;
+var SUBS=[{k:'chinese',n:'语文',e:'📖'},{k:'math',n:'数学',e:'🔢'},{k:'english',n:'英语',e:'🔤'},{k:'science',n:'科学',e:'🔬'}];
+var SN={chinese:'语文',math:'数学',english:'英语',science:'科学'};
+var LKEY='egg-learn.v1',SKEY='egg-study-desk.v5';
+var TODAY=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
+
+function lload(){try{var raw=localStorage.getItem(LKEY);if(raw){var d=JSON.parse(raw);return {learned:d.learned||{},quiz:d.quiz||{},shoot:d.shoot||{},games:d.games||{}};}}catch(e){}return {learned:{},quiz:{},shoot:{},games:{}};}
+function lsave(){try{localStorage.setItem(LKEY,JSON.stringify(LD));}catch(e){}}
+function readStudy(){try{var d=JSON.parse(localStorage.getItem(SKEY)||'{}');return d&&d.subjects&&d.shop&&d.log?d:null;}catch(e){return null;}}
+function grantStudyCoins(n){var d=readStudy();if(!d)return false;d.coinBonus=(Number(d.coinBonus)||0)+n;try{localStorage.setItem(SKEY,JSON.stringify(d));return true;}catch(e){return false;}}
+function gameCoinsToday(){var t=LL||{},s=0;['link','memory','rush','monopoly'].forEach(function(g){if(t[g]&&t[g].lastDate===TODAY)s+=(t[g].coins||0);});return s;}
+
+var LD=lload(),LL=LD.games;
+var state={view:'menu',sub:'english',g:null,sel:null,lock:false,matched:0,flips:0,rushScore:0,rushCombo:0,rushLeft:60,rushTimer:null, monoPos:0,monoRolls:0,monoScore:0,monoTypeSequence:[]};
+
+function bank(sub){return QB&&QB[sub]?QB[sub]:[];}
+function pick(arr,n){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a.slice(0,n);}
+function shuffleOpts(q){var idx=[0,1,2,3];for(var i=3;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}return {texts:idx.map(function(k){return q.o[k];}),ans:idx.indexOf(q.a)};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* 结算：每天每款游戏只给一次币 */
+function settle(gameKey,coins,detail){
+  var prev=LL[gameKey]&&LL[gameKey].lastDate===TODAY?LL[gameKey].coins:0;
+  var add=Math.max(0,coins-prev);
+  LL[gameKey]={best:Math.max(coins,(LL[gameKey]&&LL[gameKey].best)||0),coins:coins,lastDate:TODAY,at:Date.now(),detail:detail||''};
+  if(add>0)grantStudyCoins(add);
+  lsave();
+  return {add:add,total:coins};
+}
+
+function render(){
+  var v=document.getElementById('view');
+  if(state.view==='menu')v.innerHTML=viewMenu();
+  else if(state.view==='link')v.innerHTML=viewLink();
+  else if(state.view==='memory')v.innerHTML=viewMemory();
+  else if(state.view==='rush')v.innerHTML=viewRush();
+  else if(state.view==='monopoly')v.innerHTML=viewMonopoly();
+  else if(state.view==='result')v.innerHTML=viewResult();
+}
+
+/* ===== 菜单 ===== */
+function viewMenu(){
+  var h='<div class="hero"><div class="date">五年级上册 · 边玩边学</div><h1>今天想玩哪一款？</h1><p>7 种玩法，语文数学英语科学都能练。玩着玩着就把课本知识记住了。</p><div class="coins">🪙 今日游戏已得 '+gameCoinsToday()+' 蛋币</div></div>';
+  h+='<div class="sec-title"><h2>先选学科</h2><span>四科都能玩</span></div>';
+  h+='<div class="chips">';
+  SUBS.forEach(function(s){h+='<div class="chip'+(state.sub===s.k?' on':'')+'" data-act="sub" data-id="'+s.k+'">'+s.e+' '+s.n+'</div>';});
+  h+='</div>';
+  h+='<div class="sec-title"><h2>选个游戏 · 当前：'+SN[state.sub]+'</h2><span>点进去就玩</span></div>';
+  h+='<div class="games">';
+  var defs=[
+    {k:'link',c:'g1',e:'🔗',n:'连连看',d:'配对面和答案，消除得分',best:LL.link&&LL.link.best},
+    {k:'memory',c:'g2',e:'🃏',n:'记忆翻牌',d:'翻牌找配对，考记忆力',best:LL.memory&&LL.memory.best},
+    {k:'rush',c:'g3',e:'⚡',n:'限时抢答',d:'60 秒答题，比快比准',best:LL.rush&&LL.rush.best},
+    {k:'monopoly',c:'g4',e:'🎲',n:'知识大富翁',d:'掷骰走格，答题闯关',best:LL.monopoly&&LL.monopoly.best},
+    {k:'shoot',c:'g5',e:'🎯',n:'击倒单词',d:'射击打靶（独立游戏）',best:null}
+  ];
+  defs.forEach(function(g){
+    h+='<div class="gcard '+g.c+'" data-act="game" data-id="'+g.k+'">'+(g.best!==undefined&&g.best!==null?'<span class="best">最好 '+g.best+'</span>':'')+'<div><div class="em">'+g.e+'</div><div class="nm">'+g.n+'</div></div><div class="ds">'+g.d+'</div></div>';
+  });
+  h+='</div>';
+  h+='<div class="sec-title"><h2>还有两种学习玩法</h2><span>点进去继续学</span></div>';
+  h+='<div class="card" data-act="goquiz" style="display:flex;align-items:center;gap:12px;cursor:pointer;min-height:64px;margin-bottom:10px"><span style="font-size:26px">🏅</span><span style="flex:1"><b style="font-size:14px;display:block">每日知识闯关</b><small style="font-size:11px;color:var(--ink2)">每天 20 题 · 四科各 5 题 · 答对得蛋币</small></span><span style="color:var(--ink3);font-weight:800">›</span></div>';
+  h+='<div class="card" data-act="golearn" style="display:flex;align-items:center;gap:12px;cursor:pointer;min-height:64px"><span style="font-size:26px">📚</span><span style="flex:1"><b style="font-size:14px;display:block">学科学习馆（翻卡）</b><small style="font-size:11px;color:var(--ink2)">每科 20 张知识卡 · 翻卡学习再闯关</small></span><span style="color:var(--ink3);font-weight:800">›</span></div>';
+  h+='<div class="card"><p class="hint"><b>怎么玩：</b>上面选好学科，再点游戏。连连看、翻牌、大富翁从课本知识点出题；抢答是 60 秒速答。玩得好能拿蛋币，同一种游戏每天只结算一次，不会重复刷币。家长中心能看到每款的最好成绩。</p></div>';
+  return h;
+}
+
+/* ===== 连连看：题干与答案配对消除 ===== */
+function startLink(){
+  var qs=pick(bank(state.sub),6);
+  var tiles=[];
+  qs.forEach(function(q,i){var sh=shuffleOpts(q);tiles.push({id:'q'+i,pair:i,type:'q',txt:q.q});tiles.push({id:'a'+i,pair:i,type:'a',txt:sh.texts[sh.ans]});});
+  state.g=tiles.sort(function(){return Math.random()-.5;});
+  state.sel=null;state.matched=0;state.view='link';render();
+}
+function viewLink(){
+  var h='<div class="hud"><div class="pill">🔗 连连看 · '+SN[state.sub]+'</div><div class="pill sp">已消除 <b>'+state.matched+'/6</b></div></div>';
+  h+='<div class="qbar"><i style="width:'+(state.matched/6*100)+'%"></i></div>';
+  h+='<div class="card"><p class="hint">点一个<b>绿色题干</b>，再点它对应的<b>金色答案</b>，配对成功就消除。全部消完拿蛋币。</p></div>';
+  h+='<div class="matchgrid">';
+  state.g.forEach(function(t){
+    var cls='mtile '+t.type+(t.gone?' gone':'')+(state.sel===t.id?' sel':'');
+    h+='<div class="'+cls+'" data-act="ltile" data-id="'+t.id+'">'+esc(t.txt)+'</div>';
+  });
+  h+='</div>';
+  h+='<div class="btn ghost big" data-act="menu">← 返回游戏乐园</div>';
+  return h;
+}
+function tapLink(id){
+  var t=state.g.find(function(x){return x.id===id;});if(!t||t.gone)return;
+  if(state.sel===null){state.sel=id;render();return;}
+  if(state.sel===id){state.sel=null;render();return;}
+  var a=state.g.find(function(x){return x.id===state.sel;});
+  if(a&&a.pair===t.pair&&a.type!==t.type){
+    a.gone=true;t.gone=true;state.matched++;state.sel=null;
+    var el=document.querySelector('[data-id="'+id+'"]');if(el)el.classList.add('pop');
+    lsave();render();
+    if(state.matched>=6){setTimeout(function(){finish('link',state.matched*2+6,'配对全清');},450);}
+  }else{
+    state.sel=null;render();
+    var el2=document.querySelector('[data-id="'+id+'"]');if(el2)el2.classList.add('shake');
+  }
+}
+
+/* ===== 记忆翻牌 ===== */
+function startMemory(){
+  var qs=pick(bank(state.sub),6);
+  var tiles=[];
+  qs.forEach(function(q,i){var sh=shuffleOpts(q);tiles.push({id:'q'+i,pair:i,type:'q',txt:q.q,open:false,gone:false});tiles.push({id:'a'+i,pair:i,type:'a',txt:sh.texts[sh.ans],open:false,gone:false});});
+  state.g=tiles.sort(function(){return Math.random()-.5;});
+  state.sel=null;state.lock=false;state.matched=0;state.flips=0;state.view='memory';render();
+}
+function viewMemory(){
+  var h='<div class="hud"><div class="pill">🃏 记忆翻牌 · '+SN[state.sub]+'</div><div class="pill sp">找到 <b>'+state.matched+'/6</b> 对</div></div>';
+  h+='<div class="qbar"><i style="width:'+(state.matched/6*100)+'%"></i></div>';
+  h+='<div class="card"><p class="hint">翻开两张牌，一张题干一张答案，配对成功就留下。翻牌次数越少，奖励越高。当前翻了 '+state.flips+' 次。</p></div>';
+  h+='<div class="matchgrid">';
+  state.g.forEach(function(t){
+    var show=t.open||t.gone;
+    var cls='mtile '+(show?t.type:'back')+(t.gone?' gone':'');
+    h+='<div class="'+cls+'" data-act="mtile" data-id="'+t.id+'">'+(show?esc(t.txt):'')+'</div>';
+  });
+  h+='</div>';
+  h+='<div class="btn ghost big" data-act="menu">← 返回游戏乐园</div>';
+  return h;
+}
+function tapMemory(id){
+  if(state.lock)return;
+  var t=state.g.find(function(x){return x.id===id;});if(!t||t.gone||t.open)return;
+  t.open=true;state.flips++;
+  if(state.sel===null){state.sel=id;render();return;}
+  if(state.sel===id){render();return;}
+  var a=state.g.find(function(x){return x.id===state.sel;});
+  if(a&&a.pair===t.pair&&a.type!==t.type){
+    a.gone=true;t.gone=true;state.matched++;state.sel=null;render();
+    if(state.matched>=6){setTimeout(function(){var bonus=state.flips<=9?5:(state.flips<=13?3:1);finish('memory',10+bonus,'翻牌 '+state.flips+' 次');},450);}
+  }else{
+    var self=t,other=a;state.sel=null;state.lock=true;render();
+    setTimeout(function(){self.open=false;other.open=false;state.lock=false;render();},700);
+  }
+}
+
+/* ===== 限时抢答 ===== */
+function startRush(){
+  state.rushScore=0;state.rushCombo=0;state.rushLeft=60;
+  state.g=[];state.qi=0;state.qpool=pick(bank(state.sub),40);
+  state.view='rush';render();
+  clearInterval(state.rushTimer);
+  state.rushTimer=setInterval(function(){
+    state.rushLeft--;
+    var el=document.getElementById('rushTime');if(el)el.textContent=state.rushLeft;
+    var bar=document.getElementById('rushBar');if(bar)bar.style.width=(state.rushLeft/60*100)+'%';
+    if(state.rushLeft<=0){clearInterval(state.rushTimer);finish('rush',Math.min(30,Math.floor(state.rushScore/10)),'得分 '+state.rushScore);}
+  },1000);
+}
+function rushQuestion(){
+  if(state.qi>=state.qpool.length)state.qpool=pick(bank(state.sub),40);
+  var q=state.qpool[state.qi++];
+  var sh=shuffleOpts(q);
+  state.curQ={q:q,sh:sh,answered:false};
+  return '<div class="qunit" style="text-align:center;font-size:11px;color:var(--ink3);margin:0 14px 6px">'+esc(q.u)+'</div><div class="rushq">'+esc(q.q)+'</div><div class="opts" id="rushOpts">'+sh.texts.map(function(t,i){return '<div class="opt" data-act="ropt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span>'+esc(t)+'</span></div>';}).join('')+'</div>';
+}
+function viewRush(){
+  var h='<div class="hud"><div class="pill">⚡ 限时抢答 · '+SN[state.sub]+'</div><div class="pill">⏱ <b id="rushTime">'+state.rushLeft+'</b> 秒</div><div class="pill sp">得分 <b id="rushScore">'+state.rushScore+'</b></div></div>';
+  h+='<div class="qbar"><i id="rushBar" style="width:'+(state.rushLeft/60*100)+'%"></i></div>';
+  h+='<div id="rushArea">'+rushQuestion()+'</div>';
+  return h;
+}
+function tapRush(i){
+  if(!state.curQ||state.curQ.answered)return;
+  state.curQ.answered=true;
+  var correct=(i===state.curQ.sh.ans);
+  var opts=document.querySelectorAll('#rushOpts .opt');
+  opts.forEach(function(o,idx){if(idx===state.curQ.sh.ans)o.classList.add('right');else if(idx===i)o.classList.add('wrong');});
+  if(correct){state.rushCombo++;state.rushScore+=10+Math.min(5,(state.rushCombo-1)*2);}
+  else{state.rushCombo=0;}
+  var sc=document.getElementById('rushScore');if(sc)sc.textContent=state.rushScore;
+  var self=this;
+  setTimeout(function(){if(state.view==='rush')document.getElementById('rushArea').innerHTML=rushQuestion();},correct?500:900);
+}
+
+/* ===== 知识大富翁 ===== */
+function buildBoard(){
+  var t=[];
+  for(var i=0;i<12;i++){t.push({type:'q'});}
+  t[2]={type:'b'};t[5]={type:'f'};t[8]={type:'b'};t[10]={type:'s'};
+  return t;
+}
+function startMonopoly(){
+  state.monoPos=0;state.monoRolls=0;state.monoScore=0;state.monoTypeSequence=buildBoard();
+  state.view='monopoly';render();
+}
+function viewMonopoly(){
+  var h='<div class="hud"><div class="pill">🎲 知识大富翁 · '+SN[state.sub]+'</div><div class="pill sp">得分 <b>'+state.monoScore+'</b></div></div>';
+  h+='<div class="card"><p class="hint">掷骰子走格子，走到<span style="color:var(--green);font-weight:800">绿色格</span>要答题（答对+5），<span style="color:#6B5410;font-weight:800">金色格</span>直接奖励+3，<span style="color:#2B5287;font-weight:800">蓝色格</span>再前进2步。掷满 8 次结算。</p></div>';
+  h+='<div class="board">';
+  state.monoTypeSequence.forEach(function(c,i){
+    var ic=c.type==='q'?'📖':(c.type==='b'?'🎁':(c.type==='f'?'➡️':'☕'));
+    var nm=c.type==='q'?'答题':(c.type==='b'?'奖励':(c.type==='f'?'前进':'休息'));
+    h+='<div class="cell t-'+c.type+(state.monoPos===i?' here':'')+'"><span class="ci">'+ic+'</span>'+nm+'</div>';
+  });
+  h+='</div>';
+  h+='<div class="dice" data-act="dice" id="diceBtn">'+(state.monoRolls===0?'🎲':state.lastDice||'🎲')+'</div>';
+  h+='<div style="text-align:center;font-size:12px;color:var(--ink2);margin-bottom:14px">已掷 '+state.monoRolls+' / 8 次</div>';
+  h+='<div class="btn ghost big" data-act="menu">← 返回游戏乐园</div>';
+  return h;
+}
+function rollDice(){
+  if(state.monoRolls>=8||state.modal)return;
+  var d=1+Math.floor(Math.random()*6);state.lastDice=d;state.monoRolls++;
+  var btn=document.getElementById('diceBtn');if(btn){btn.textContent=d;btn.classList.add('roll');}
+  state.monoPos=(state.monoPos+d)%12;
+  var cell=state.monoTypeSequence[state.monoPos];
+  setTimeout(function(){handleCell(cell);},520);
+}
+function handleCell(cell){
+  if(cell.type==='b'){state.monoScore+=3;render();toast('🎁 奖励格 +3');afterMove();}
+  else if(cell.type==='f'){state.monoPos=(state.monoPos+2)%12;render();toast('➡️ 前进 2 格');afterMove();}
+  else if(cell.type==='s'){render();toast('☕ 休息一下');afterMove();}
+  else{showMonoQuestion();}
+}
+function showMonoQuestion(){
+  var q=pick(bank(state.sub),1)[0];var sh=shuffleOpts(q);
+  state.monoQ={q:q,sh:sh};
+  state.modal='<div class="mask"><div class="modal"><h3>📖 答题格</h3><div class="mq">'+esc(q.q)+'</div><div class="opts" style="margin:0">'+sh.texts.map(function(t,i){return '<div class="opt" data-act="moopt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span>'+esc(t)+'</span></div>';}).join('')+'</div></div></div>';
+  renderModal();
+}
+function tapMonoOpt(i){
+  if(!state.monoQ)return;
+  var ok=(i===state.monoQ.sh.ans);
+  var opts=document.querySelectorAll('.modal .opt');
+  opts.forEach(function(o,idx){if(idx===state.monoQ.sh.ans)o.classList.add('right');else if(idx===i)o.classList.add('wrong');});
+  if(ok)state.monoScore+=5;
+  var self=this;
+  setTimeout(function(){state.modal=null;renderModal();render();toast(ok?'✅ 答对 +5':'❌ 答错了');afterMove();},700);
+}
+function afterMove(){
+  if(state.monoRolls>=8){setTimeout(function(){finish('monopoly',state.monoScore,'得分 '+state.monoScore);},500);}
+}
+function renderModal(){
+  var m=document.getElementById('modalRoot');
+  if(!m){m=document.createElement('div');m.id='modalRoot';document.body.appendChild(m);}
+  m.innerHTML=state.modal||'';
+}
+function toast(msg){
+  var t=document.createElement('div');t.textContent=msg;
+  t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(31,77,61,.94);color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;font-size:14px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2)';
+  document.body.appendChild(t);setTimeout(function(){t.remove();},1200);
+}
+
+/* ===== 结算 ===== */
+function finish(key,coins,detail){
+  clearInterval(state.rushTimer);
+  var r=settle(key,coins,detail);state.result={key:key,coins:coins,add:r.add,detail:detail};state.view='result';render();
+}
+function viewResult(){
+  var r=state.result;var em=r.add>0?'🏆':'👍';var title=r.add>0?'玩得漂亮！':'今天玩过啦';
+  var h='<div class="result"><div class="bigem">'+em+'</div><h2>'+title+'</h2>';
+  h+='<div class="score">'+esc(r.detail)+'<br>本次成绩 <b>'+r.coins+'</b> 分</div>';
+  h+='<div class="gain">'+(r.add>0?'🪙 获得 '+r.add+' 蛋币':'今日这款已结算过，明天再来')+'</div>';
+  h+='</div>';
+  h+='<div class="btn big" data-act="menu">← 再玩一款</div>';
+  return h;
+}
+
+/* ===== 事件 ===== */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var act=el.dataset.act,id=el.dataset.id;
+  if(act==='home'){window.location.href='index.html';}
+  else if(act==='menu'){clearInterval(state.rushTimer);state.modal=null;renderModal();state.view='menu';render();}
+  else if(act==='goquiz'){window.location.href='quiz.html';}
+  else if(act==='golearn'){window.location.href='learn.html';}
+  else if(act==='sub'){state.sub=id;render();}
+  else if(act==='game'){
+    if(id==='shoot'){window.location.href='shoot.html';return;}
+    if(id==='link')startLink();else if(id==='memory')startMemory();else if(id==='rush')startRush();else if(id==='monopoly')startMonopoly();
+  }
+  else if(act==='ltile')tapLink(id);
+  else if(act==='mtile')tapMemory(id);
+  else if(act==='ropt')tapRush(Number(el.dataset.i));
+  else if(act==='dice')rollDice();
+  else if(act==='moopt')tapMonoOpt(Number(el.dataset.i));
+});
+
+/* 测试钩子 */
+window.__games={getLD:function(){return JSON.parse(JSON.stringify(LL));},setLD:function(g){LL=g;LD.games=g;lsave();},getState:function(){return JSON.parse(JSON.stringify(state));},startLink:startLink,startMemory:startMemory,startRush:startRush,startMonopoly:startMonopoly,tapLink:tapLink,tapMemory:tapMemory,tapRush:tapRush,rollDice:rollDice,finish:finish,settle:settle,gameCoinsToday:gameCoinsToday};
+render();
+</script>
+</body>
+</html>
