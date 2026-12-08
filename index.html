@@ -72,6 +72,7 @@ button{cursor:pointer;border:none;background:none}
 .quizentry{background:linear-gradient(100deg,#8A6B12,#C9A227);color:#fff;box-shadow:0 4px 12px rgba(201,162,39,.2)}
 .learnentry{background:linear-gradient(100deg,#2E6B52,#1F4D3D);color:#fff;box-shadow:0 4px 12px rgba(31,77,61,.2)}
 .shootentry{background:linear-gradient(100deg,#20324A,#315B7A);color:#fff;box-shadow:0 4px 12px rgba(32,50,74,.2)}
+.gamesentry{background:linear-gradient(100deg,#5B3B7A,#8A5AA8);color:#fff;box-shadow:0 4px 12px rgba(91,59,122,.22)}
 .playentry .pe-ic{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#F5D06F;flex:none}
 .playentry .pe-tx{flex:1;min-width:0}
 .playentry .pe-tx b{display:block;font-size:14px;font-weight:900}
@@ -711,7 +712,10 @@ function renderHero(s){
       '<span class="pe-go">学习 ›</span></button>'+
     '<button class="playentry shootentry" data-act="shoot" aria-label="知识射击场"><span class="pe-ic">'+icon('sword',22)+'</span>'+
       '<span class="pe-tx"><b>知识射击场！</b><small>点中飘着的答案击倒它 · 连击加分 · 边玩边学</small></span>'+
-      '<span class="pe-go">开打 ›</span></button>';
+      '<span class="pe-go">开打 ›</span></button>'+
+    '<button class="playentry gamesentry" data-act="games" aria-label="玩学游戏乐园"><span class="pe-ic">'+icon('game',22)+'</span>'+
+      '<span class="pe-tx"><b>玩学游戏乐园！</b><small>连连看 · 记忆翻牌 · 限时抢答 · 知识大富翁 · 5 种玩法合集</small></span>'+
+      '<span class="pe-go">选游戏 ›</span></button>';
 }
 function renderToday(s){
   var d=day(),c=dayCalc(d),th=tiers(d.goal);
@@ -910,6 +914,16 @@ function renderParent(){
     var bs=lst[k]&&lst[k].best!==undefined?('射击最好 '+lst[k].best+'/10'):'射击未玩';
     h+='<div>'+lnames[k]+'：收集 <b style="color:var(--green)">'+n+' / 20</b> 张 · '+bq+' · '+bs+'</div>';
   });
+  h+='</div></div>';
+  // 玩学游戏乐园成绩（只读 egg-learn.v1 的 games 字段）
+  var gms=lrec&&lrec.games||{};
+  var gnames={link:'连连看',memory:'记忆翻牌',rush:'限时抢答',monopoly:'知识大富翁'};
+  h+='<div class="card pblock"><h3>玩学游戏乐园成绩</h3><p class="hint">孩子在乐园里玩各款小游戏的最好成绩。每种游戏每天只结算一次蛋币。</p><div style="font-size:12.5px;line-height:1.9">';
+  var gany=false;
+  Object.keys(gnames).forEach(function(k){
+    var g=gms[k];if(g&&g.best!==undefined){gany=true;h+='<div>'+gnames[k]+'：最好 <b style="color:var(--green)">'+g.best+'</b> 分'+(g.lastDate===todayStr()?' · 今天玩过':'')+'</div>';}
+  });
+  if(!gany)h+='<div style="color:var(--ink2)">还没玩过乐园里的小游戏</div>';
   h+='</div></div>';
   h+='<div class="card pblock" style="border:1.5px solid #E8C65A"><h3>今日待确认'+(pend.length?' · '+pend.length+' 项':'')+'</h3>'+
     '<p class="hint">孩子完成任务后先到这里。确认后才真正加蛋币、解锁关卡；随手乱点的一律驳回即可。点错确认可点「撤销」。</p>';
@@ -1158,6 +1172,7 @@ document.addEventListener('click',function(e){
     case 'quiz': window.location.href='quiz.html';break;
     case 'learn': window.location.href='learn.html';break;
     case 'shoot': window.location.href='shoot.html';break;
+    case 'games': window.location.href='games.html';break;
     case 'request': request(id);break;
     case 'fulfill': fulfill(id);break;
     case 'unlock':
