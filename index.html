@@ -78,6 +78,22 @@ button{cursor:pointer;border:none;background:none}
 .playentry .pe-tx b{display:block;font-size:14px;font-weight:900}
 .playentry .pe-tx small{display:block;font-size:10.5px;opacity:.82;margin-top:2px;line-height:1.4}
 .playentry .pe-go{font-size:12px;font-weight:800;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 11px;flex:none}
+/* 模块化入口：学习 → 游戏化学习 → 休闲 */
+.mod-grid{margin-top:12px;display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.mod-grid{grid-template-columns:repeat(3,1fr)}}
+.mod{border-radius:16px;padding:12px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.13);min-width:0}
+.mod-study{background:linear-gradient(135deg,#1F4D3D,#2E6B52)}
+.mod-puzzle{background:linear-gradient(135deg,#20324A,#315B7A)}
+.mod-fun{background:linear-gradient(135deg,#6D3040,#8C2F39)}
+.mod-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.mod-ic{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#F5D06F;flex:none}
+.mod-hd{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.mod-hd b{font-size:13.5px;font-weight:900}
+.mod-hd span{font-size:10px;opacity:.8;margin-top:2px}
+.mod-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.mod-btn{min-height:52px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);border-radius:11px;color:#fff;font-weight:800;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:4px}
+.mod-btn:active{transform:translateY(1px);background:rgba(255,255,255,.24)}
+.mod-btn small{font-size:9.5px;opacity:.78;font-weight:600;margin-top:3px}
 
 /* Sections */
 .view{display:none}
@@ -698,24 +714,20 @@ function renderHero(s){
     '<div class="combo">'+icon('flame',15)+'<span>'+combo+'</span><span class="cb">连续 '+s.streak+' 天 · 今日 '+c.pre+'/'+d.goal+'</span></div>'+
     '<div class="shardbox">'+icon('gift',15)+'<span>星光碎片 <b>'+s.shards+' / 5</b>，攒满可换「'+esc(DB.mysteryReward)+'」</span>'+
       (s.shards>=5?'<button class="btn sm gold sc" data-act="shardExchange">立即兑换</button>':'')+'</div>'+
-    '<button class="playentry" data-act="play" aria-label="去跑酷游戏"><span class="pe-ic">'+icon('game',22)+'</span>'+
-      '<span class="pe-tx"><b>去跑酷！</b><small>穿戴的皮肤会出现在游戏里 · 今天可玩 '+(d.ids.length>=9?3:d.ids.length>=6?2:d.ids.length>=3?1:0)+' 局</small></span>'+
-      '<span class="pe-go">出发 ›</span></button>'+
-    '<button class="playentry huntentry" data-act="hunt" aria-label="去逃出惊魂夜游戏"><span class="pe-ic">'+icon('shield',22)+'</span>'+
-      '<span class="pe-tx"><b>逃出惊魂夜！</b><small>当追捕者抓 4 个人机 · 选海瑟/斯黛拉/佩姬 · 与跑酷共用今天的局数</small></span>'+
-      '<span class="pe-go">追捕 ›</span></button>'+
-    '<button class="playentry quizentry" data-act="quiz" aria-label="每日知识闯关"><span class="pe-ic">'+icon('badge',22)+'</span>'+
-      '<span class="pe-tx"><b>每日知识闯关！</b><small>语数英科各 5 题 · 五年级上册课本 · 答对得蛋币</small></span>'+
-      '<span class="pe-go">闯关 ›</span></button>'+
-    '<button class="playentry learnentry" data-act="learn" aria-label="学科学习馆"><span class="pe-ic">'+icon('book',22)+'</span>'+
-      '<span class="pe-tx"><b>学科学习馆！</b><small>每科 20 张知识卡 · 翻卡学习再闯关 · 先学后练</small></span>'+
-      '<span class="pe-go">学习 ›</span></button>'+
-    '<button class="playentry shootentry" data-act="shoot" aria-label="知识射击场"><span class="pe-ic">'+icon('sword',22)+'</span>'+
-      '<span class="pe-tx"><b>知识射击场！</b><small>点中飘着的答案击倒它 · 连击加分 · 边玩边学</small></span>'+
-      '<span class="pe-go">开打 ›</span></button>'+
-    '<button class="playentry gamesentry" data-act="games" aria-label="玩学游戏乐园"><span class="pe-ic">'+icon('game',22)+'</span>'+
-      '<span class="pe-tx"><b>玩学游戏乐园！</b><small>连连看 · 记忆翻牌 · 限时抢答 · 知识大富翁 · 5 种玩法合集</small></span>'+
-      '<span class="pe-go">选游戏 ›</span></button>';
+    '<div class="mod-grid">'+
+      '<div class="mod mod-study"><div class="mod-top"><span class="mod-ic">'+icon('book',20)+'</span><div class="mod-hd"><b>① 先学知识</b><span>翻卡学习 · 闯关答题</span></div></div><div class="mod-btns">'+
+        '<button class="mod-btn" data-act="learn">翻卡学习<small>每科20张知识卡</small></button>'+
+        '<button class="mod-btn" data-act="quiz">每日闯关<small>语数英科各5题</small></button>'+
+      '</div></div>'+
+      '<div class="mod mod-puzzle"><div class="mod-top"><span class="mod-ic">'+icon('sword',20)+'</span><div class="mod-hd"><b>② 玩着学</b><span>游戏里记知识</span></div></div><div class="mod-btns">'+
+        '<button class="mod-btn" data-act="shoot">知识射击<small>打中答案·连击加分</small></button>'+
+        '<button class="mod-btn" data-act="games">游戏乐园<small>5种小游戏合集</small></button>'+
+      '</div></div>'+
+      '<div class="mod mod-fun"><div class="mod-top"><span class="mod-ic">'+icon('game',20)+'</span><div class="mod-hd"><b>③ 放松玩</b><span>学完奖励一下</span></div></div><div class="mod-btns">'+
+        '<button class="mod-btn" data-act="play">去跑酷<small>皮肤会出场</small></button>'+
+        '<button class="mod-btn" data-act="hunt">逃出惊魂夜<small>抓4个人机</small></button>'+
+      '</div></div>'+
+    '</div>';
 }
 function renderToday(s){
   var d=day(),c=dayCalc(d),th=tiers(d.goal);
