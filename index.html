@@ -389,28 +389,32 @@ function defSubjects(){return [
   {id:'s1',name:'语文',tag:'语',color:'peach',tasks:[
     {id:'t11',name:'课外阅读 30 分钟',points:15,minutes:30,star:3},
     {id:'t12',name:'完成学校作业',points:10,minutes:20,star:2},
-    {id:'t13',name:'字迹认真',points:5,minutes:5,star:1},
+    {id:'t13',name:'字迹端正',points:20,minutes:5,star:1},
     {id:'t14',name:'复习 / 预习',points:10,minutes:15,star:2}]},
   {id:'s2',name:'数学',tag:'数',color:'blue',tasks:[
     {id:'t21',name:'完成学校作业',points:10,minutes:20,star:2},
     {id:'t22',name:'课外题目',points:10,minutes:15,star:2},
     {id:'t23',name:'当天作业订正',points:5,minutes:10,star:1},
-    {id:'t24',name:'复习 / 预习',points:10,minutes:15,star:2}]},
+    {id:'t24',name:'复习 / 预习',points:10,minutes:15,star:2},
+    {id:'t25',name:'字迹端正',points:20,minutes:5,star:1}]},
   {id:'s3',name:'英语',tag:'英',color:'mint',tasks:[
     {id:'t31',name:'单词听写 10 个',points:5,minutes:10,star:1},
     {id:'t32',name:'朗读背诵课文',points:5,minutes:10,star:2},
     {id:'t33',name:'新概念英语',points:20,minutes:25,star:3},
-    {id:'t34',name:'回家作业',points:10,minutes:15,star:2}]},
+    {id:'t34',name:'完成学校作业',points:10,minutes:15,star:2},
+    {id:'t35',name:'字迹端正',points:20,minutes:5,star:1}]},
   {id:'s4',name:'科学',tag:'科',color:'purple',tasks:[
     {id:'t41',name:'完成学校作业',points:10,minutes:15,star:2},
     {id:'t42',name:'背诵知识点',points:5,minutes:10,star:1},
     {id:'t43',name:'课外题目',points:10,minutes:15,star:2},
-    {id:'t44',name:'观看科学小视频 10 分钟',points:5,minutes:10,star:1}]},
+    {id:'t44',name:'观看科学小视频 10 分钟',points:5,minutes:10,star:1},
+    {id:'t45',name:'字迹端正',points:20,minutes:5,star:1}]},
   {id:'s5',name:'生活习惯',tag:'习',color:'gold',tasks:[
     {id:'t51',name:'自己整理书包',points:5,minutes:5,star:1},
     {id:'t52',name:'运动 20 分钟',points:10,minutes:20,star:2},
     {id:'t53',name:'按时上床睡觉',points:10,minutes:2,star:1},
-    {id:'t54',name:'帮妈妈做一件小事',points:5,minutes:10,star:1}]}
+    {id:'t54',name:'帮妈妈做一件小事',points:5,minutes:10,star:1},
+    {id:'t55',name:'跟妈妈每日分享',points:10,minutes:5,star:1}]}
 ];}
 function defShop(){return [
   {id:'g4',name:'神秘盲盒券',desc:'找妈妈换一个小盲盒',cost:160,icon:'box',color:'pink',real:'小盲盒一个'},
@@ -584,10 +588,29 @@ function load(){
       d.huntPity=d.huntPity||{};d.huntOwned=d.huntOwned||{};d.huntDrawLog=d.huntDrawLog||[];
       // 待确认机制：老存档的每天记录补 pending 字段，历史已完成的一律视为已确认，进度不丢
       Object.keys(d.log).forEach(function(k){if(d.log[k]&&!d.log[k].pending)d.log[k].pending=[];});
-      // 英语组「课外题目」改名为「回家作业」（只改英语 s3 下恰好叫课外题目的那条，不碰数学/科学、不覆盖自定义名）
+      // 任务清单统一（2026-12-08）：同一内容统一文字表述 + 字迹端正 +20 每门课 + 生活习惯加每日分享
+      // 幂等：只在旧名/缺项时改，家长自定义名一律不覆盖；每次 load 都跑也不会重复添加
+      var zjId={s1:'t13',s2:'t25',s3:'t35',s4:'t45'};
       (d.subjects||[]).forEach(function(s){
-        if(s.id!=='s3')return;
-        (s.tasks||[]).forEach(function(t){if(t.id==='t34'&&t.name==='课外题目')t.name='回家作业';});
+        if(!s||!s.tasks)return;
+        // ① 英语作业名与其他三科统一为「完成学校作业」
+        if(s.id==='s3')s.tasks.forEach(function(t){
+          if(t.name==='回家作业'||(t.id==='t34'&&t.name==='课外题目'))t.name='完成学校作业';
+        });
+        // ② 「字迹认真」→「字迹端正」，分值统一 +20
+        s.tasks.forEach(function(t){if(t.name==='字迹认真'){t.name='字迹端正';t.points=20;}});
+        // ③ 语数英科四门课都要有「字迹端正 +20」（缺则补，不重复；id 撞车则换唯一 id）
+        if(zjId[s.id]&&!s.tasks.some(function(t){return t.name==='字迹端正';})){
+          var nid=zjId[s.id];
+          if(s.tasks.some(function(t){return t.id===nid;}))nid=uid();
+          s.tasks.push({id:nid,name:'字迹端正',points:20,minutes:5,star:1});
+        }
+        // ④ 生活习惯新增「跟妈妈每日分享 +10」（缺则补，不重复；id 撞车则换唯一 id）
+        if(s.id==='s5'&&!s.tasks.some(function(t){return t.name==='跟妈妈每日分享';})){
+          var sid='t55';
+          if(s.tasks.some(function(t){return t.id===sid;}))sid=uid();
+          s.tasks.push({id:sid,name:'跟妈妈每日分享',points:10,minutes:5,star:1});
+        }
       });
       return d;}}
   }catch(e){}
@@ -985,7 +1008,7 @@ function renderParent(){
     '<div class="row"><button class="btn" data-act="saveMystery">保存</button></div></div>';
 
   h+='<div class="card pblock"><h3>学科与关卡任务</h3>'+
-    '<p class="hint">每个文本框 = 一个学科，第一行是学科名，下面每行一条任务：<b>任务名,蛋币,分钟,星级</b>（星级 1–3，3 星最难，悬赏只从 2 星以上抽）。「字迹认真」这类质量项，建议由你确认后再让孩子勾选。</p>';
+    '<p class="hint">每个文本框 = 一个学科，第一行是学科名，下面每行一条任务：<b>任务名,蛋币,分钟,星级</b>（星级 1–3，3 星最难，悬赏只从 2 星以上抽）。「字迹端正」这类质量项，建议由你确认后再让孩子勾选。</p>';
   DB.subjects.forEach(function(sub,i){
     var lines=[sub.name].concat(sub.tasks.map(function(t){return t.name+','+t.points+','+(t.minutes||10)+','+(t.star||1);}));
     h+='<label>第 '+(i+1)+' 组（标识 / 配色：peach blue mint purple gold pink）</label>'+
