@@ -32,7 +32,7 @@ button,input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 .ic{flex:none;display:block}
 .app{max-width:960px;margin:0 auto;padding:0 16px 108px}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 14px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top,0px)) 2px 14px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.5px}
 .brand .logo{width:34px;height:34px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center}
 .gear{width:52px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--green);background:var(--surface);box-shadow:var(--shadow);font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer}
