@@ -116,6 +116,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"
   <div id="view"></div>
 </div>
 <script src="quiz-data.js"></script>
+<script src="science-quiz-data.js"></script>
 <script src="learn-data.js"></script>
 <script>
 var QB=(typeof QUIZ_BANK!=='undefined')?QUIZ_BANK:null;
@@ -132,7 +133,9 @@ function grantStudyCoins(n){var d=readStudy();if(!d)return false;d.coinBonus=(Nu
 function gameCoinsToday(){var t=LL||{},s=0;['link','memory','rush','monopoly'].forEach(function(g){if(t[g]&&t[g].lastDate===TODAY)s+=(t[g].coins||0);});return s;}
 
 var LD=lload(),LL=LD.games;
-var state={view:'menu',sub:'english',g:null,sel:null,lock:false,matched:0,flips:0,rushScore:0,rushCombo:0,rushLeft:60,rushTimer:null, monoPos:0,monoRolls:0,monoScore:0,monoTypeSequence:[]};
+var _urlSub=new URLSearchParams(location.search).get('sub');
+var _initSub=SUBS.some(function(s){return s.k===_urlSub;})?_urlSub:'english';
+var state={view:'menu',sub:_initSub,g:null,sel:null,lock:false,matched:0,flips:0,rushScore:0,rushCombo:0,rushLeft:60,rushTimer:null, monoPos:0,monoRolls:0,monoScore:0,monoTypeSequence:[]};
 
 function bank(sub){return QB&&QB[sub]?QB[sub]:[];}
 function pick(arr,n){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a.slice(0,n);}
@@ -167,6 +170,7 @@ function viewMenu(){
   SUBS.forEach(function(s){h+='<div class="chip'+(state.sub===s.k?' on':'')+'" data-act="sub" data-id="'+s.k+'">'+s.e+' '+s.n+'</div>';});
   h+='</div>';
   h+='<div class="sec-title"><h2>选个游戏 · 当前：'+SN[state.sub]+'</h2><span>点进去就玩</span></div>';
+  if(state.sub==='science')h+='<div class="card" style="background:linear-gradient(100deg,#F0EAF9,#E2D6F5);color:#5B3B7A"><p class="hint" style="color:#5B3B7A"><b>科学重点已进题库：</b>下面这些游戏会从课本《核心知识盘点》的重点里出题，边玩边把老师划的重点记住。</p></div>';
   h+='<div class="games">';
   var defs=[
     {k:'link',c:'g1',e:'🔗',n:'连连看',d:'配对面和答案，消除得分',best:LL.link&&LL.link.best},
