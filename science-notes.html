@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="科学知识重点">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>科学知识重点 · 五年级上册</title>
+<style>
+:root{--green:#1F4D3D;--green2:#E8F1EC;--gold:#C9A227;--gold2:#F7EFD6;--wine:#8C2F39;--ink:#213A32;--ink2:#63756D;--ink3:#93A09A;--line:#E8E3D6;--bg:#F7F4EC;--surface:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:30px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;gap:10px;position:sticky;top:0;background:var(--bg);z-index:10}
+.topbar .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px}
+.topbar .logo{width:34px;height:34px;border-radius:12px;background:var(--green);color:#F5D06F;display:grid;place-items:center;font-size:18px}
+.topbar .back{font-size:12px;color:var(--green);font-weight:800;text-decoration:none;padding:10px 12px;border-radius:10px;background:var(--green2);cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.hero{background:linear-gradient(135deg,#1F4D3D,#2E6B52);color:#fff;border-radius:20px;padding:18px 20px;margin:4px 14px 14px;box-shadow:0 6px 18px rgba(31,77,61,.18)}
+.hero h1{font-size:20px;margin:0 0 4px;font-weight:900}
+.hero p{font-size:12px;opacity:.92;margin:0;line-height:1.6}
+.hero .tip{font-size:11px;opacity:.85;margin-top:8px;background:rgba(255,255,255,.14);display:inline-block;padding:5px 10px;border-radius:99px}
+/* 搜索 */
+.searchwrap{margin:0 14px 14px;position:relative}
+.searchwrap input{width:100%;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);padding:0 14px 0 40px;font-size:14px;font-family:inherit;color:var(--ink);outline:none}
+.searchwrap input:focus{border-color:var(--green)}
+.searchwrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--ink3)}
+.searchwrap .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;background:var(--green2);color:var(--green);border-radius:10px;font-size:16px;font-weight:800;cursor:pointer;display:none}
+/* 单元 tab */
+.tabs{display:flex;gap:8px;margin:0 14px 14px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:46px;padding:0 15px;border-radius:13px;border:1.5px solid var(--line);background:var(--surface);font-weight:800;font-size:13px;color:var(--ink2);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tab .n{font-size:11px;opacity:.7}
+.tab.on{color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(35,58,50,.14)}
+/* 单元说明 */
+.unithead{margin:2px 16px 12px;display:flex;align-items:baseline;justify-content:space-between}
+.unithead b{font-size:15px;font-weight:900}
+.unithead span{font-size:11px;color:var(--ink3)}
+/* 知识点列表 */
+.list{margin:0 14px}
+.item{background:var(--surface);border-radius:14px;padding:13px 14px 13px 12px;margin-bottom:10px;display:flex;gap:11px;box-shadow:0 2px 9px rgba(35,58,50,.05);line-height:1.75;font-size:14px;word-break:break-word}
+.item .num{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;margin-top:1px}
+.item .txt{flex:1;min-width:0}
+.item mark{background:linear-gradient(transparent 58%,#F7E08C 58%);color:var(--wine);font-weight:800;padding:0 1px;border-radius:2px}
+/* 表格 */
+.tbl{margin:4px 0 14px;background:var(--surface);border-radius:14px;padding:12px;box-shadow:0 2px 9px rgba(35,58,50,.05)}
+.tbl .cap{font-size:12.5px;font-weight:900;color:var(--green);margin-bottom:9px;padding-left:2px}
+.tbl table{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 6px;text-align:center;line-height:1.5}
+.tbl th{background:var(--green2);color:var(--green);font-weight:800}
+.tbl td{color:var(--ink)}
+/* 搜索结果 & 空态 */
+.resultbar{margin:0 16px 12px;font-size:12px;color:var(--ink2)}
+.empty{text-align:center;color:var(--ink3);font-size:13px;padding:50px 20px;line-height:1.8}
+.foot{text-align:center;font-size:11px;color:var(--ink3);margin:18px 16px 6px;line-height:1.8}
+.topbtn{position:fixed;right:16px;bottom:18px;width:46px;height:46px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:20px;font-weight:900;box-shadow:0 5px 14px rgba(31,77,61,.3);cursor:pointer;z-index:9;display:none}
+.hide{display:none!important}
+@media(max-width:360px){.item{font-size:13px;padding:12px 12px 12px 10px}.tab{font-size:12px;padding:0 12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="logo" id="logo">科</span><span>科学知识重点</span></div>
+    <a class="back" href="index.html">返回学习台</a>
+  </div>
+  <div id="screen"></div>
+</div>
+<button class="topbtn" id="topbtn" aria-label="回到顶部">↑</button>
+<script src="science-notes-data.js"></script>
+<script>
+var N=window.SCIENCE_NOTES;
+var STKEY='egg-sciencenotes.v1';
+var cur='u1', kw='';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function plain(s){return String(s).replace(/==/g,'');}
+function hl(s){
+  var t=esc(s);
+  return t.replace(/==([^=]+)==/g,function(_,w){return '<mark>'+w+'</mark>';});
+}
+function saveState(){try{localStorage.setItem(STKEY,JSON.stringify({cur:cur}));}catch(e){}}
+function loadState(){try{var d=JSON.parse(localStorage.getItem(STKEY)||'{}');if(d.cur&&N.items[d.cur])cur=d.cur;}catch(e){}}
+
+function tblHtml(uid){
+  var out='';
+  (N.tables[uid]||[]).forEach(function(t){
+    out+='<div class="tbl"><div class="cap">'+esc(t.title)+'</div><table><thead><tr>';
+    t.head.forEach(function(h){out+='<th>'+esc(h)+'</th>';});
+    out+='</tr></thead><tbody>';
+    t.rows.forEach(function(r){out+='<tr>';r.forEach(function(c){out+='<td>'+esc(c)+'</td>';});out+='</tr>';});
+    out+='</tbody></table></div>';
+  });
+  return out;
+}
+function render(){
+  var u=N.units.filter(function(x){return x.id===cur;})[0];
+  var all=N.items[cur]||[];
+  var matched=all;
+  if(kw){
+    var k=kw.toLowerCase();
+    matched=all.filter(function(x){return plain(x).toLowerCase().indexOf(k)>=0;});
+  }
+  var h='';
+  h+='<div class="hero"><h1>'+esc(N.title)+'</h1><p>'+esc(N.subtitle)+'</p><div class="tip">黄色高亮是课本划的重点，期末复习看这里</div></div>';
+  h+='<div class="searchwrap"><span class="ic">⌕</span><input id="kw" type="search" placeholder="搜关键字，如 凸透镜、摩擦力、地震" value="'+esc(kw)+'"><button class="clr" id="clr" aria-label="清空">×</button></div>';
+  h+='<div class="tabs">';
+  N.units.forEach(function(x){
+    var cnt=(N.items[x.id]||[]).length;
+    h+='<button class="tab'+(x.id===cur?' on':'')+'" data-act="tab" data-id="'+x.id+'"'+(x.id===cur?' style="background:'+x.color+'"':'')+'><span class="n">'+x.no.replace('第','').replace('单元','')+'</span>'+esc(x.name)+'<span class="n">'+cnt+'</span></button>';
+  });
+  h+='</div>';
+
+  if(kw){
+    h+='<div class="resultbar">「'+esc(kw)+'」找到 '+matched.length+' 条（在'+esc(u.name)+'里找）</div>';
+  }else{
+    h+='<div class="unithead"><b>'+esc(u.no)+' · '+esc(u.name)+'</b><span>共 '+all.length+' 条</span></div>';
+  }
+  h+='<div class="list">';
+  if(matched.length===0){
+    h+='<div class="empty">这个单元里没找到「'+esc(kw)+'」<br>试试切到别的单元，或换个词。</div>';
+  }else{
+    matched.forEach(function(txt,idx){
+      var realIdx = kw ? all.indexOf(txt)+1 : idx+1;
+      h+='<div class="item"><span class="num" style="background:'+u.color+'">'+realIdx+'</span><span class="txt">'+hl(txt)+'</span></div>';
+      if(!kw){
+        var tbs=(N.tables[cur]||[]).filter(function(t){return t.after===realIdx;});
+        if(tbs.length){
+          tbs.forEach(function(t){
+            h+='<div class="tbl"><div class="cap">'+esc(t.title)+'</div><table><thead><tr>';
+            t.head.forEach(function(x){h+='<th>'+esc(x)+'</th>';});
+            h+='</tr></thead><tbody>';
+            t.rows.forEach(function(r){h+='<tr>';r.forEach(function(c){h+='<td>'+esc(c)+'</td>';});h+='</tr>';});
+            h+='</tbody></table></div>';
+          });
+        }
+      }
+    });
+  }
+  h+='</div>';
+  h+='<div class="foot">内容来自课本附页《本学期核心知识盘点》<br>教科版五年级上册 · 科学</div>';
+  document.getElementById('screen').innerHTML=h;
+  var inp=document.getElementById('kw');
+  inp.addEventListener('input',function(){
+    kw=this.value.trim();
+    document.getElementById('clr').style.display=kw?'block':'none';
+    var pos=this.selectionStart;
+    render();
+    var ni=document.getElementById('kw');ni.focus();
+    try{ni.setSelectionRange(pos,pos);}catch(e){}
+  });
+  document.getElementById('clr').addEventListener('click',function(){kw='';render();});
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act="tab"]');
+  if(el){cur=el.dataset.id;kw='';saveState();render();return;}
+});
+document.getElementById('topbtn').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+window.addEventListener('scroll',function(){document.getElementById('topbtn').style.display=(window.scrollY>400?'block':'none');});
+
+loadState();
+render();
+window.__sci={get:function(){return {cur:cur,kw:kw};},setTab:function(id){cur=id;kw='';render();},search:function(k){kw=k;render();},total:function(){var n=0;N.units.forEach(function(u){n+=(N.items[u.id]||[]).length;});return n;}};
+</script>
+</body>
+</html>
